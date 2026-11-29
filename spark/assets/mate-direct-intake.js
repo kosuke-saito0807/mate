@@ -121,15 +121,28 @@
         formStarted=true;
         if(typeof window.gtag==="function")window.gtag("event","listing_form_start",{service:service,form_type:"partner_listing"});
       });
+      // Anonymous fixed-category diagnostics; never send form values or tokens.
+      // A block is not a conversion. Count each reason once per form instance.
+      var blockReasons=Object.create(null);
+      function noteBlock(reason){
+        if(blockReasons[reason]||!/^(photo|public_info|captcha_expired|captcha_missing)$/.test(reason))return;
+        blockReasons[reason]=true;
+        try{
+          if(typeof window.gtag==="function")window.gtag("event","mate_listing_submit_blocked",{
+            service:/^(CARE|SPARK|PLAY)$/.test(service||"")?service:"OTHER",
+            reason:reason
+          });
+        }catch(_ignored){}
+      }
       var pending=false;
       form.addEventListener("submit",function(e){
         e.preventDefault();
         if(pending||!form.reportValidity())return;
         if(media && !media.hidden && !window.MATEPhotoPicker?.get(form)?.populate()){
-          status.textContent="写真の選択・利用許諾を確認してください。";return;
+          noteBlock("photo");status.textContent="写真の選択・利用許諾を確認してください。";return;
         }
         if(typeof window.MATESelfService?.populate!=="function"||!window.MATESelfService.populate(form)){
-          status.textContent="公開情報に未入力または不正な項目があります。確認してください。";return;
+          noteBlock("public_info");status.textContent="公開情報に未入力または不正な項目があります。確認してください。";return;
         }
         var token=form.querySelector('[name="cf-turnstile-response"]');
         // Never navigate to GAS with a token that Cloudflare has already expired.
@@ -138,12 +151,12 @@
           try{
             if(window.turnstile.isExpired()){
               if(typeof window.turnstile.reset==="function")window.turnstile.reset();
-              status.textContent="セキュリティ認証の有効期限が切れました。認証が更新されたら、もう一度送信してください。";
+              noteBlock("captcha_expired");status.textContent="セキュリティ認証の有効期限が切れました。認証が更新されたら、もう一度送信してください。";
               return;
             }
           }catch(_ignored){}
         }
-        if(!token||!token.value){status.textContent="セキュリティ認証の完了後に送信してください。";return}
+        if(!token||!token.value){noteBlock("captcha_missing");status.textContent="セキュリティ認証の完了後に送信してください。";return}
         pending=true;
         if(button){button.disabled=true;button.textContent="送信しています…"}
         status.textContent="送信結果は次の画面に表示されます。受け付け後に申請番号が表示されます。";
