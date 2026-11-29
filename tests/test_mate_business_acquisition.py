@@ -88,6 +88,34 @@ class BusinessAcquisitionTests(unittest.TestCase):
         for page in ["spark/index.html","spark/partners.html"]:
             self.assertIn(HUB,(ROOT/page).read_text(encoding="utf-8"),page)
 
+    def test_listing_block_diagnostics_are_anonymous_and_do_not_claim_success(self):
+        for path in ["assets/mate-direct-intake.js","spark/assets/mate-direct-intake.js"]:
+            with self.subTest(path=path):
+                js=(ROOT/path).read_text(encoding="utf-8")
+                self.assertEqual(js.count('"mate_listing_submit_blocked"'),1)
+                for reason in ["photo","public_info","captcha_expired","captcha_missing"]:
+                    self.assertIn('noteBlock("'+reason+'")',js)
+                self.assertIn("blockReasons[reason]=true",js)
+                payload=re.search(r'gtag\("event","mate_listing_submit_blocked",\{(.*?)\}\);',js,re.S)
+                self.assertIsNotNone(payload)
+                self.assertRegex(payload.group(1),r'^\s*service:/\^\(CARE\|SPARK\|PLAY\)\$/\.test\(service\|\|""\)\?service:"OTHER",\s*reason:reason\s*
+        for page,service in [
+            ("contact.html","CARE"),("spark/partners.html","SPARK"),
+            ("play-listing.html","PLAY")
+        ]:
+            with self.subTest(page=page):
+                html=(ROOT/page).read_text(encoding="utf-8")
+                self.assertIn('data-mate-direct-listing="true"',html)
+                self.assertIn('name="service" value="'+service+'"',html)
+                self.assertIn('mate-direct-intake.js',html)
+                self.assertIn('type="submit"',html)
+
+if __name__=="__main__":unittest.main()
+)
+                self.assertIn('HTMLFormElement.prototype.submit.call(form)',js)
+                self.assertNotIn('"generate_lead"',js)
+                self.assertNotIn('"purchase"',js)
+
     def test_real_application_forms_stay_direct_and_enabled(self):
         for page,service in [
             ("contact.html","CARE"),("spark/partners.html","SPARK"),
