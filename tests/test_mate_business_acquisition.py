@@ -78,6 +78,19 @@ class BusinessAcquisitionTests(unittest.TestCase):
             self.assertEqual(html.count('data-business-cta="'+service+'"'),1)
         self.assertIn('申込み・契約・支払いは成立しません',html)
 
+    def test_application_preparation_and_optional_support_are_clear(self):
+        html=(ROOT/"business.html").read_text(encoding="utf-8")
+        self.assertLess(html.index('id="apply"'),html.index('id="application-ready-title"'))
+        self.assertLess(html.index('id="application-ready-title"'),html.index('id="listing-preview-title"'))
+        self.assertIn("無料掲載の申請前に準備するもの",html)
+        self.assertIn("写真なしでも申請できます",html)
+        self.assertIn("個人情報や顧客名簿は不要です",html)
+        self.assertIn("有料プランの提供内容・金額・開始日は現在未確定",html)
+        self.assertIn("page_location:location.origin+location.pathname",html)
+        self.assertIn("allow_google_signals:false,allow_ad_personalization_signals:false",html)
+        for service in TARGETS:
+            self.assertEqual(html.count('data-business-cta="'+service+'"'),1)
+
     def test_sitemap_and_internal_entrances(self):
         sitemap=(ROOT/"sitemap.xml").read_text(encoding="utf-8")
         root=ET.fromstring(sitemap)
