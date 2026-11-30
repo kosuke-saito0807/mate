@@ -15,21 +15,50 @@ jobs:
       - uses: actions/checkout@v6
       - name: Run exact CARE Pages deployment validations
         run: |
+
+          python3 scripts/sync-care-directory.py
+          python3 scripts/sync-spark-directory.py
+          python3 scripts/audit_all_public_seo.py
           python3 -m unittest discover -s tests -p "test_spark*.py" -v
           python3 -m unittest discover -s tests -p "test_mate_nationwide.py" -v
           python3 -m unittest discover -s tests -p "test_mate_launch_preparation.py" -v
           python3 -m unittest discover -s tests -p "test_mate_owner_self_service.py" -v
-          python3 -m unittest discover -s tests -p "test_family_consultation.py" -v
-          python3 -m unittest discover -s tests -p "test_mate_seo.py" -v
+          python3 -m unittest discover -s tests -p 'test_family_consultation.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_seo.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_nonbrand_guides.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_cost_estimator.py' -v
+          python3 -m unittest discover -s tests -p 'test_public_fact_guide.py' -v
+          python3 -m unittest discover -s tests -p 'test_care_editorial_directory.py' -v
+          python3 -m unittest discover -s tests -p 'test_operator_discoverability.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_ai_release.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_organic_consultation.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_business_acquisition.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_editorial_owner_claim.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_directory_region_filter.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_intake_notification_safety.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_listing_pipeline_health.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_ga4.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_funnel_events.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_listing_form_events.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_live_release_contract.py' -v
+          python3 -m unittest discover -s tests -p 'test_three_site_indexability.py' -v
           python3 -m unittest discover -s tests -p 'test_pages_artifact_visibility.py' -v
-          python3 -m unittest discover -s tests -p "test_mate_ga4.py" -v
-          python3 -m unittest discover -s tests -p "test_mate_social.py" -v
-          python3 -m unittest discover -s tests -p "test_play_public_link_cutover.py" -v
-          python3 -m unittest discover -s tests -p "test_discoverability_ux.py" -v
-          python3 -m unittest discover -s tests -p "test_public_data_contract.py" -v
-          python3 -m unittest discover -s tests -p "test_mate_sales_quality.py" -v
+          python3 -m unittest discover -s tests -p 'test_mate_social.py' -v
+          python3 -m unittest discover -s tests -p 'test_play_public_link_cutover.py' -v
+          python3 -m unittest discover -s tests -p 'test_discoverability_ux.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_search_trust_funnel.py' -v
+          python3 -m unittest discover -s tests -p 'test_public_data_contract.py' -v
+          python3 -m unittest discover -s tests -p 'test_owner_publication_rehearsal.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_sales_quality.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_v4_hourly_quota.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_v4_official_contact.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_editorial_prospect_seed.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_outreach_no_bcc.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_codecamp_suppression.py' -v
+          python3 -m unittest discover -s tests -p 'test_listing_terms_gate.py' -v
           python3 -m json.tool spark/schools.json >/dev/null
           python3 -m json.tool spark/config.json >/dev/null
+          python3 -m json.tool editorial-play.json >/dev/null
       - name: Validate GitHub Pages package without publishing
         run: |
           mkdir -p _site
@@ -55,19 +84,27 @@ jobs:
       - uses: actions/checkout@v6
       - name: Run exact SPARK Firebase deployment validations
         run: |
+
+          python3 scripts/sync-spark-directory.py
+          python3 scripts/audit_all_public_seo.py
           python3 -m unittest discover -s tests -p 'test_spark*.py' -v
           python3 -m unittest discover -s tests -p 'test_mate_nationwide.py' -v
           python3 -m unittest discover -s tests -p 'test_mate_launch_preparation.py' -v
           python3 -m unittest discover -s tests -p 'test_mate_owner_self_service.py' -v
           python3 -m unittest discover -s tests -p 'test_mate_seo.py' -v
-          python3 -m unittest discover -s tests -p 'test_public_fact_guide.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_ai_release.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_organic_consultation.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_business_acquisition.py' -v
+          python3 -m unittest discover -s tests -p 'test_mate_intake_notification_safety.py' -v
           python3 -m unittest discover -s tests -p 'test_mate_ga4.py' -v
           python3 -m unittest discover -s tests -p 'test_discoverability_ux.py' -v
           python3 -m unittest discover -s tests -p 'test_public_data_contract.py' -v
           python3 -m unittest discover -s tests -p 'test_owner_publication_rehearsal.py' -v
+          python3 -m unittest discover -s tests -p 'test_listing_terms_gate.py' -v
           python3 -m json.tool spark/schools.json >/dev/null
           python3 -m json.tool spark/demo-schools.json >/dev/null
           python3 -m json.tool firebase.json >/dev/null
+          python3 -m unittest discover -s tests -p 'test_public_fact_guide.py' -v
       - name: Validate SPARK Firebase artifact metadata without publishing
         run: |
           python3 - <<'PY'
