@@ -98,20 +98,8 @@ class BusinessAcquisitionTests(unittest.TestCase):
                 self.assertIn("blockReasons[reason]=true",js)
                 payload=re.search(r'gtag\("event","mate_listing_submit_blocked",\{(.*?)\}\);',js,re.S)
                 self.assertIsNotNone(payload)
-                self.assertRegex(payload.group(1),r'^\s*service:/\^\(CARE\|SPARK\|PLAY\)\$/\.test\(service\|\|""\)\?service:"OTHER",\s*reason:reason\s*
-        for page,service in [
-            ("contact.html","CARE"),("spark/partners.html","SPARK"),
-            ("play-listing.html","PLAY")
-        ]:
-            with self.subTest(page=page):
-                html=(ROOT/page).read_text(encoding="utf-8")
-                self.assertIn('data-mate-direct-listing="true"',html)
-                self.assertIn('name="service" value="'+service+'"',html)
-                self.assertIn('mate-direct-intake.js',html)
-                self.assertIn('type="submit"',html)
-
-if __name__=="__main__":unittest.main()
-)
+                expected='service:/^(CARE|SPARK|PLAY)$/.test(service||"")?service:"OTHER",reason:reason'
+                self.assertEqual(re.sub(r'\s+','',payload.group(1)),expected)
                 self.assertIn('HTMLFormElement.prototype.submit.call(form)',js)
                 self.assertNotIn('"generate_lead"',js)
                 self.assertNotIn('"purchase"',js)
