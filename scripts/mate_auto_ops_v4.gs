@@ -29,7 +29,7 @@ const MATE_V4=Object.freeze({
   sources:'収集元設定V1',leads:'営業候補_自動収集',
   sent:'営業送信ログV4',optouts:'配信停止V1',
   inquiries:'問い合わせ管理',referrals:'送客実績V1',
-  maxCSVBytes:600000,maxNewLeadsPerRun:200,version:'2026-11-26-hourly-deadline-safe-audit'
+  maxCSVBytes:600000,maxNewLeadsPerRun:200,version:'2026-12-01-contact-audit-fairness'
 });
 function mateV4Book_(){
   if(String(Session.getEffectiveUser().getEmail()||'').toLowerCase()!==MATE_V4.account)
@@ -1082,6 +1082,18 @@ function mateV4PublishedEmails_(html){
  * independently set MATE_PUBLIC_EMAIL_EXCEPTION_REVIEWED=YES in addition
  * to existing MATE_AUTO_SEND=ON and MATE_AUTO_SEND_LEGAL_REVIEWED=YES.
  */
+// Prefer an unvisited business, then the oldest completed audit within
+// the same evidence priority. A failed lookup is not permission to contact.
+function mateV4AuditDate_(note){
+  const match=String(note||'').match(/^AUTO_AUDIT (\d{4}-\d{2}-\d{2})(?:\s|$)/);
+  return match?match[1]:'';
+}
+function mateV4AuditRetryDays_(note){
+  const value=String(note||'');
+  if(/企業の公開窓口メールを一意に確認できず|既存メールは公式ページで確認できず/.test(value))return 3;
+  if(/取得不可|取得失敗/.test(value))return 2;
+  return 14;
+}
 function mateV4AuditOfficialContacts(){
   // Preserve the stable no-argument GAS entry point used by offline safety
   // tests. The hourly runner may pass an optional absolute deadline.
@@ -1138,8 +1150,9 @@ function mateV4AuditOfficialContacts(){
   }
   eligibleServices.forEach(service=>buckets[service].sort((a,b)=>
     auditPriority(a)-auditPriority(b)||
+    mateV4AuditDate_(a['最終確認結果']).localeCompare(mateV4AuditDate_(b['最終確認結果']))||
     mateV4FitScore_(b)-mateV4FitScore_(a)||
-    String(a['最終確認結果']||'').localeCompare(String(b['最終確認結果']||''))));
+    String(a['重複キー']||'').localeCompare(String(b['重複キー']||''))));
   const leads=[];
   while(eligibleServices.some(s=>buckets[s].length)){
     for(const service of eligibleServices)
@@ -1187,14 +1200,10 @@ function mateV4AuditOfficialContacts(){
     // This prevents a failed address lookup starving the rest of the queue.
     if(note.startsWith('AUTO_AUDIT '+today))continue;
     const recheckHeld=autoException&&x['状態']==='公式公開メール確認済・送信待機';
-    if(x['営業拒否']!=='未確認'&&!recheckHeld&&/^AUTO_AUDIT \d{4}-\d{2}-\d{2}/.test(note)){
-      const last=note.slice(11,21);
-      // Transient failures are retried sooner, while the sending evidence
-      // requirements remain unchanged.
-      const retryDays=/取得不可|取得失敗|確認できず/.test(note)?2:
-        /企業の公開窓口メールを一意に確認できず|既存メールは公式ページで確認できず/.test(note)?3:14;
-      if(mateV4Fresh_(last,retryDays))continue;
-    }
+    const lastAudit=mateV4AuditDate_(note);
+    // Unknown refusal status must not bypass the retry interval. The
+    // status remains unknown, with no permission granted by this change.
+    if(lastAudit&&!recheckHeld&&mateV4Fresh_(lastAudit,mateV4AuditRetryDays_(note)))continue;
     const host=mateV4Host_(x['公式URL']),pages=[];
     // The stored official URL can be a deep service page with no contact links.
     // Also inspect the exact same-domain homepage, without following external
