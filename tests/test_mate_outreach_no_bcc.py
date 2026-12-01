@@ -29,7 +29,13 @@ class OutreachNoBccTests(unittest.TestCase):
 
     def test_official_contact_discovery_retries_without_relaxing_send_checks(self):
         audit = SRC.split("function mateV4AuditOfficialContacts(){",1)[1].split("function previewMateOutreachReadinessV4(){",1)[0]
-        self.assertIn("const retryDays=/取得不可|取得失敗|確認できず/.test(note)?2:",audit)
+        retry = SRC.split("function mateV4AuditRetryDays_(note){",1)[1].split("function mateV4AuditOfficialContacts(){",1)[0]
+        self.assertIn("企業の公開窓口メールを一意に確認できず|既存メールは公式ページで確認できず",retry)
+        self.assertIn("return 3;",retry)
+        self.assertIn("取得不可|取得失敗",retry)
+        self.assertIn("return 2;",retry)
+        self.assertIn("return 14;",retry)
+        self.assertIn("const lastAudit=mateV4AuditDate_(note)",audit)
         self.assertIn("MATE_PUBLIC_AUDIT_BATCH",audit)
         # Slow official-site audits now have a time budget and a hard cap of
         # three per hourly cycle, regardless of a stale Script Property.
@@ -39,7 +45,9 @@ class OutreachNoBccTests(unittest.TestCase):
         self.assertIn("batchSize",audit)
         self.assertIn("if(x['状態']==='営業可能候補'&&x['営業拒否']==='未確認')return 1;",audit)
         self.assertIn("x['営業拒否']==='FALSE'&&mateV4PublicMailOperatorReview_(x)",audit)
-        self.assertIn("if(x['営業拒否']!=='未確認'&&!recheckHeld",audit)
+        self.assertIn("if(lastAudit&&!recheckHeld&&mateV4Fresh_(lastAudit,mateV4AuditRetryDays_(note)))continue;",audit)
+        self.assertIn("const recheckHeld=autoException&&x['状態']==='公式公開メール確認済・送信待機'",audit)
+        self.assertIn("if(note.startsWith('AUTO_AUDIT '+today))continue;",audit)
         self.assertIn("if(x['営業拒否']==='未確認')tab.getRange(x._row,13).setValue('FALSE')",audit)
         self.assertIn("mateV4ContactLink_(home.html,home.url)",audit)
         self.assertIn("loaded.push(fetchPage(next))",audit)
