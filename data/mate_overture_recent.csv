@@ -1,7 +1,7 @@
 service,name,website,region,email,contact_url,source_url,mail_basis,checked_at,solicitation_prohibited,contact_scanned_at
-SPARK,リベルテ音楽教室（しのはら音楽教室）,https://shinohara-piano.com/,鹿児島 8/9,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
-PLAY,公益財団法人石川県埋蔵文化財センター,https://www.ishikawa-maibun.jp/,金沢 2/9,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
-PLAY,石川県ふれあい昆虫館,https://www.furekon.jp/,金沢 2/9,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,リベルテ音楽教室（しのはら音楽教室）,https://shinohara-piano.com/,鹿児島 8/9,,https://shinohara-piano.com/contact/,https://docs.overturemaps.org/guides/places/,UNVERIFIED,2026-12-01,false,2026-12-01
+PLAY,公益財団法人石川県埋蔵文化財センター,https://www.ishikawa-maibun.jp/,金沢 2/9,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,2026-12-01
+PLAY,石川県ふれあい昆虫館,https://www.furekon.jp/,金沢 2/9,,https://www.furekon.jp/contact/,https://docs.overturemaps.org/guides/places/,UNVERIFIED,2026-12-01,false,2026-12-01
 PLAY,加賀獅子頭 知田工房,https://www.chidakoubou.com/,金沢 2/9,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 SPARK,茶道・茶書研究・和雪庵,https://wasetsuan.com/,金沢 4/9,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 SPARK,東進衛星予備校松任駅前校,https://www.toshin.com/es/map/1714.html,金沢 4/9,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
@@ -336,4 +336,4 @@ PLAY,美羽着物館 Nana Kimono Rental,https://nana-kimono.com/,大津 7/25,,,h
 PLAY,Vivi Kimono Rental,https://www.fuji-kimono.jp/,大津 7/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 SPARK,Impress Gym 京都伏見,https://ryu-gr.com/personal-training,大津 7/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 SPARK,京都国際高等学院伏見校,https://kyoto-kokusai.ed.jp/jp,大津 7/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
-SPARK,藤森寺子屋英語教室,https://terakoyaenglish.com/,大津 7/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,藤森寺子屋英語教室,https://terakoyaenglish.com/,大津 7/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,2026-12-01
