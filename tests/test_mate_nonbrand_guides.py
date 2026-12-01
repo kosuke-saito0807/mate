@@ -34,6 +34,20 @@ class NonbrandGuideTests(unittest.TestCase):
                 self.assertIn(Path(page).name, hub)
                 llms = ROOT / ('spark/llms.txt' if page.startswith('spark/') else 'llms.txt')
                 self.assertIn(url, llms.read_text(encoding='utf-8'))
+    def test_age_fit_guide_connects_comparison_to_existing_guides(self):
+        path=ROOT / "spark/guide-lesson-age-fit.html"
+        source=path.read_text(encoding="utf-8")
+        self.assertIn('id="age-questions"',source)
+        self.assertIn("年齢で一律に開始を勧める表ではなく",source)
+        for target in ("guide-lessons-age-one.html","guide-lessons-age-two.html",
+                       "guide-lessons-age-three.html","school-directory.html",
+                       "guide-lesson-total-cost.html"):
+            self.assertIn('href="'+target+'"',source)
+            self.assertTrue((path.parent/target).is_file(),target)
+        self.assertIn('scope="row"',source)
+        self.assertIn('"dateModified":"2026-12-01"',source)
+        self.assertIn('href="https://care.kosodatemate.jp/consult.html?service=SPARK"',source)
+
     def test_tokyo_examples_match_public_unapproved_editorial_sources(self):
         cases = (
             ("guide-tokyo-babysitter-choice.html", "editorial-care.json",
