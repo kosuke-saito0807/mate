@@ -50,3 +50,15 @@ test('public contact parser does not infer sales permission or send email', () =
   assert.equal(email.length, 1);
   assert.equal(email[0], 'info@company-contact.jp');
 });
+
+test('audit dates and retry classes distinguish missing mailbox from transient fetch errors', () => {
+  assert.equal(context.mateV4AuditDate_('WEB_DISCOVERY new prospect'), '');
+  assert.equal(context.mateV4AuditDate_('AUTO_AUDIT 2026-11-30 公式HTTPSページ取得不可'), '2026-11-30');
+  assert.equal(context.mateV4AuditRetryDays_('公式HTTPSページ取得不可'), 2);
+  assert.equal(context.mateV4AuditRetryDays_('企業の公開窓口メールを一意に確認できず'), 3);
+  assert.equal(context.mateV4AuditRetryDays_('既存メールは公式ページで確認できず'), 3);
+  assert.equal(context.mateV4AuditRetryDays_('公式事業者サイトで業務用メール掲載確認'), 14);
+  assert.ok(script.includes("if(lastAudit&&!recheckHeld&&mateV4Fresh_(lastAudit,mateV4AuditRetryDays_(note)))continue;"));
+  assert.ok(script.indexOf("mateV4AuditDate_(a['最終確認結果']).localeCompare") <
+    script.indexOf("mateV4FitScore_(b)-mateV4FitScore_(a)", script.indexOf("eligibleServices.forEach(service=>buckets")));
+});
