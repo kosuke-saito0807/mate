@@ -48,6 +48,20 @@ class NonbrandGuideTests(unittest.TestCase):
         self.assertIn('"dateModified":"2026-12-01"',source)
         self.assertIn('href="https://care.kosodatemate.jp/consult.html?service=SPARK"',source)
 
+    def test_trial_comparison_sheet_is_static_and_links_existing_tools(self):
+        path=ROOT / "spark/guide-lesson-trial-review.html"
+        source=path.read_text(encoding="utf-8")
+        section=source.split('aria-labelledby="trial-comparison-title"',1)[1].split("</section>",1)[0]
+        self.assertIn("2つの教室を比較する記入用シート",section)
+        self.assertIn("未確認",section)
+        self.assertEqual(section.count('scope="row"'),6)
+        self.assertNotIn("<input",section)
+        self.assertNotIn("<form",section)
+        self.assertNotIn("<textarea",section)
+        for target in ("guide-lesson-total-cost.html","guide-lesson-age-fit.html","school-directory.html"):
+            self.assertIn('href="'+target+'"',section)
+            self.assertTrue((path.parent/target).is_file(),target)
+
     def test_tokyo_examples_match_public_unapproved_editorial_sources(self):
         cases = (
             ("guide-tokyo-babysitter-choice.html", "editorial-care.json",
