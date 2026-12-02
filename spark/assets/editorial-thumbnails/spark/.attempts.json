@@ -8,7 +8,7 @@
     "reason": "Empty screenshot"
   },
   "editorial-akky-kids-fukuoka": {
-    "at": 1796104387,
+    "at": 1796213750,
     "reason": "Page.goto: Timeout 14500ms exceeded.\nCall log:\n  - navigating to \"https://www.miratobi.co-site.jp/\", waiting until \"commit\"\n"
   },
   "editorial-avex-dance": {
@@ -16,11 +16,11 @@
     "reason": "HTTP 403"
   },
   "editorial-biima-sports": {
-    "at": 1795596465,
+    "at": 1796213750,
     "reason": "HTTP 403"
   },
   "editorial-cloudt": {
-    "at": 1795596465,
+    "at": 1796213750,
     "reason": "HTTP 403"
   },
   "editorial-fuji-sports": {
@@ -28,11 +28,11 @@
     "reason": "Page.goto: Timeout 14500ms exceeded.\nCall log:\n  - navigating to \"https://fujisportsclub.com/\", waiting until \"commit\"\n"
   },
   "editorial-itoman-junior": {
-    "at": 1795596465,
+    "at": 1796213750,
     "reason": "HTTP 403"
   },
   "editorial-kidsmirai-iizuka": {
-    "at": 1796104387,
+    "at": 1796213750,
     "reason": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://kidsmirai.taisei.sh/\nCall log:\n  - navigating to \"https://kidsmirai.taisei.sh/\", waiti"
   },
   "editorial-palette-piano": {
@@ -52,7 +52,7 @@
     "reason": "HTTP 403"
   },
   "editorial-star-programming": {
-    "at": 1795596465,
+    "at": 1796213750,
     "reason": "HTTP 403"
   },
   "editorial-taijiku": {
