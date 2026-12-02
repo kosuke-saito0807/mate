@@ -826,5 +826,53 @@
     "reviewedAt": "2026-11-20",
     "editorial": true,
     "approved": false
+  },
+  {
+    "id": "editorial-family-sitter-sendai",
+    "name": "Family Sitter 仙台（株式会社キューテスト）",
+    "region": "宮城県",
+    "category": "ベビーシッター・訪問保育",
+    "description": "仙台を中心に家庭への訪問保育と家事代行を案内しています。保育の対象は0歳から7歳未満で、病児・病後児保育は行っていません。訪問可能地域、料金や利用条件は公式サイトでご確認ください。",
+    "url": "https://cutest.biz/",
+    "source": "https://cutest.biz/",
+    "reviewedAt": "2026-12-02",
+    "editorial": true,
+    "approved": false
+  },
+  {
+    "id": "editorial-universal-sitter-sendai",
+    "name": "ユニバーサルシッター",
+    "region": "宮城県",
+    "category": "ベビーシッター・訪問保育",
+    "description": "仙台市内で訪問型の保育サービスを案内し、障がいや特性のある子どもの利用についても相談を受け付けています。公式の開所案内では対象は生後3か月から12歳。現在の利用条件や対応可否は公式サイトでご確認ください。",
+    "url": "https://universal-sitter.com/",
+    "source": "https://universal-sitter.com/babysitter-open/",
+    "reviewedAt": "2026-12-02",
+    "editorial": true,
+    "approved": false
+  },
+  {
+    "id": "editorial-bangamuri-okinawa",
+    "name": "沖縄ベビーシッター ばんがむり",
+    "region": "沖縄県",
+    "category": "ベビーシッター・訪問保育",
+    "description": "沖縄県内や離島の訪問型個別保育を案内しています。地元の家庭のほか旅行中の単発利用にも対応する案内があり、対象年齢は生後0か月から12歳11か月。実際の対応地域や料金は公式サイトでご確認ください。",
+    "url": "https://bangamuri.com/",
+    "source": "https://bangamuri.com/",
+    "reviewedAt": "2026-12-02",
+    "editorial": true,
+    "approved": false
+  },
+  {
+    "id": "editorial-worldkids-okinawa",
+    "name": "WORLD KIDS（ワールドキッズ）",
+    "region": "沖縄県",
+    "category": "ベビーシッター・訪問保育",
+    "description": "沖縄旅行中の家族向けリゾートベビーシッティングを案内しています。入会金・年会費なしの料金体系が案内されていますが、シッターの交通費や時間帯による追加料金があります。利用条件は公式サイトでご確認ください。",
+    "url": "https://worldkids-okinawa.com/",
+    "source": "https://worldkids-okinawa.com/",
+    "reviewedAt": "2026-12-02",
+    "editorial": true,
+    "approved": false
   }
 ]
