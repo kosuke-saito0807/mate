@@ -24,6 +24,29 @@ class CareEditorialDirectoryTests(unittest.TestCase):
                 self.assertIs(p["approved"], False)
                 self.assertTrue(p["url"].startswith("https://"))
 
+    def test_regional_provider_references_are_first_party_and_unapproved(self):
+        from urllib.parse import urlsplit
+        expected = {
+            "editorial-family-sitter-sendai": ("宮城県", "cutest.biz"),
+            "editorial-universal-sitter-sendai": ("宮城県", "universal-sitter.com"),
+            "editorial-bangamuri-okinawa": ("沖縄県", "bangamuri.com"),
+            "editorial-worldkids-okinawa": ("沖縄県", "worldkids-okinawa.com"),
+        }
+        by_id = {p["id"]: p for p in self.providers}
+        for provider_id, (region, domain) in expected.items():
+            p = by_id[provider_id]
+            self.assertEqual(p["region"], region)
+            self.assertIs(p["editorial"], True)
+            self.assertIs(p["approved"], False)
+            self.assertEqual(p["reviewedAt"], "2026-12-02")
+            self.assertIn("公式サイトでご確認ください", p["description"])
+            for key in ("url", "source"):
+                u = urlsplit(p[key])
+                self.assertEqual(u.scheme, "https")
+                self.assertIn(u.hostname, (domain, "www." + domain))
+        self.assertIn("病児・病後児保育は行っていません", by_id["editorial-family-sitter-sendai"]["description"])
+        self.assertIn("生後3か月", by_id["editorial-universal-sitter-sendai"]["description"])
+
     def test_all_references_have_crawlable_html_cards(self):
         cards = re.findall(r'<article class="provider" id="([^"]+)"', self.directory)
         self.assertEqual(set(cards), {p["id"] for p in self.providers})
