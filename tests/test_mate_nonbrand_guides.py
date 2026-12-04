@@ -73,7 +73,7 @@ class NonbrandGuideTests(unittest.TestCase):
         self.assertIn('href="guide-sitter-hourly-cost.html#sitter-cost-estimator"',section)
         self.assertIn('id="sitter-cost-estimator"',(ROOT / "guide-sitter-hourly-cost.html").read_text(encoding="utf-8"))
         self.assertIn('href="sitter-directory.html"',section)
-        self.assertIn('"dateModified":"2026-12-02"',source)
+        self.assertIn('"dateModified":"2026-12-04"',source)
 
     def test_shared_guide_hub_exposes_all_three_directories_and_one_year_guide(self):
         hub=(ROOT / "guides.html").read_text(encoding="utf-8")
@@ -92,6 +92,26 @@ class NonbrandGuideTests(unittest.TestCase):
             date=url.findtext("s:lastmod",namespaces=ns)
             self.assertIsNotNone(date)
             self.assertIn('"dateModified":"'+date+'"',source)
+
+    def test_care_safety_guides_reference_public_authorities_without_guarantees(self):
+        gov="https://www.cfa.go.jp/policies/hoiku/ninkagai/tsuuchi/babysitter/"
+        choice=(ROOT / "guide-sitter-choice.html").read_text(encoding="utf-8")
+        infant=(ROOT / "guide-infant-babysitter-first-use.html").read_text(encoding="utf-8")
+        for source in (choice,infant):
+            self.assertIn('href="'+gov+'"',source)
+            self.assertIn("必ず",source)
+            self.assertIn("本人",source)
+            self.assertIn("安全性",source)
+            self.assertIn('"dateModified":"2026-12-04"',source)
+        self.assertIn('href="https://matching-site-guideline.jp/findings.html"',choice)
+        self.assertIn("個々の保育者の安全性を保証するものではありません",choice)
+        self.assertIn('id="public-safety-check-title"',choice)
+        self.assertIn('href="guide-sitter-choice.html#public-safety-check-title"',infant)
+        self.assertIn('href="guide-infant-babysitter-first-use.html"',choice)
+        ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9"}
+        urls={u.findtext("s:loc",namespaces=ns):u.findtext("s:lastmod",namespaces=ns) for u in ET.parse(ROOT / "sitemap.xml").findall("s:url",ns)}
+        for page in ("guide-sitter-choice.html","guide-infant-babysitter-first-use.html"):
+            self.assertEqual(urls["https://care.kosodatemate.jp/"+page],"2026-12-04")
 
     def test_tokyo_examples_match_public_unapproved_editorial_sources(self):
         cases = (
