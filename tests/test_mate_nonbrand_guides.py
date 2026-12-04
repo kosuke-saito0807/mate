@@ -62,6 +62,19 @@ class NonbrandGuideTests(unittest.TestCase):
             self.assertIn('href="'+target+'"',section)
             self.assertTrue((path.parent/target).is_file(),target)
 
+    def test_infant_quote_comparison_is_static_and_connects_to_existing_cost_tool(self):
+        source = (ROOT / "guide-infant-babysitter-first-use.html").read_text(encoding="utf-8")
+        section = source.split('aria-labelledby="infant-quote-compare-title"',1)[1].split("</section>",1)[0]
+        self.assertEqual(section.count('scope="row"'),6)
+        self.assertIn("未確認",section)
+        self.assertIn("安全性を保証するものではありません",section)
+        self.assertNotIn("<input",section)
+        self.assertNotIn("<form",section)
+        self.assertIn('href="guide-sitter-hourly-cost.html#sitter-cost-estimator"',section)
+        self.assertIn('id="sitter-cost-estimator"',(ROOT / "guide-sitter-hourly-cost.html").read_text(encoding="utf-8"))
+        self.assertIn('href="sitter-directory.html"',section)
+        self.assertIn('"dateModified":"2026-12-02"',source)
+
     def test_tokyo_examples_match_public_unapproved_editorial_sources(self):
         cases = (
             ("guide-tokyo-babysitter-choice.html", "editorial-care.json",
