@@ -75,6 +75,24 @@ class NonbrandGuideTests(unittest.TestCase):
         self.assertIn('href="sitter-directory.html"',section)
         self.assertIn('"dateModified":"2026-12-02"',source)
 
+    def test_shared_guide_hub_exposes_all_three_directories_and_one_year_guide(self):
+        hub=(ROOT / "guides.html").read_text(encoding="utf-8")
+        for href in ("sitter-directory.html","https://spark.kosodatemate.jp/school-directory.html",
+                     "https://play.kosodatemate.jp/experiences",
+                     "https://spark.kosodatemate.jp/guide-lessons-age-one.html"):
+            self.assertIn('href="'+href+'"',hub)
+        for sitemap,page in (("sitemap.xml","guide-infant-babysitter-first-use.html"),
+                             ("spark/sitemap.xml","guide-lesson-trial-review.html"),
+                             ("spark/sitemap.xml","guide-lesson-age-fit.html"),
+                             ("spark/sitemap.xml","guide-lessons-age-one.html")):
+            ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9"}
+            url=next(x for x in ET.parse(ROOT / sitemap).findall("s:url",ns)
+                     if x.findtext("s:loc",namespaces=ns).endswith("/"+page))
+            source=(ROOT / (("spark/" if sitemap.startswith("spark/") else "")+page)).read_text(encoding="utf-8")
+            date=url.findtext("s:lastmod",namespaces=ns)
+            self.assertIsNotNone(date)
+            self.assertIn('"dateModified":"'+date+'"',source)
+
     def test_tokyo_examples_match_public_unapproved_editorial_sources(self):
         cases = (
             ("guide-tokyo-babysitter-choice.html", "editorial-care.json",
