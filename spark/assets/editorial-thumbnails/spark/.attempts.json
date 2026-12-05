@@ -4,11 +4,11 @@
     "reason": "HTTP 429"
   },
   "editorial-akiba-programming": {
-    "at": 1796358648,
-    "reason": "Empty screenshot"
+    "at": 1796457580,
+    "reason": "Page.goto: Timeout 14500ms exceeded.\nCall log:\n  - navigating to \"https://akiba-programming-school.com/\", waiting until \"commit\"\n"
   },
   "editorial-akky-kids-fukuoka": {
-    "at": 1796358648,
+    "at": 1796457580,
     "reason": "Page.goto: Timeout 14500ms exceeded.\nCall log:\n  - navigating to \"https://www.miratobi.co-site.jp/\", waiting until \"commit\"\n"
   },
   "editorial-avex-dance": {
@@ -24,7 +24,7 @@
     "reason": "HTTP 403"
   },
   "editorial-fuji-sports": {
-    "at": 1796358648,
+    "at": 1796457580,
     "reason": "Page.goto: Timeout 14500ms exceeded.\nCall log:\n  - navigating to \"https://fujisportsclub.com/\", waiting until \"commit\"\n"
   },
   "editorial-itoman-junior": {
@@ -32,12 +32,12 @@
     "reason": "HTTP 403"
   },
   "editorial-kidsmirai-iizuka": {
-    "at": 1796358648,
+    "at": 1796457580,
     "reason": "Page.goto: net::ERR_NAME_NOT_RESOLVED at https://kidsmirai.taisei.sh/\nCall log:\n  - navigating to \"https://kidsmirai.taisei.sh/\", waiti"
   },
   "editorial-palette-piano": {
-    "at": 1796358648,
-    "reason": "Empty screenshot"
+    "at": 1796457580,
+    "reason": "Page.goto: Timeout 14500ms exceeded.\nCall log:\n  - navigating to \"https://palette-pianoschool.com/\", waiting until \"commit\"\n"
   },
   "editorial-proglab": {
     "at": 1796180259,
@@ -56,7 +56,7 @@
     "reason": "HTTP 403"
   },
   "editorial-taijiku": {
-    "at": 1796358648,
+    "at": 1796457580,
     "reason": "Empty screenshot"
   },
   "editorial-up-edu-science": {
