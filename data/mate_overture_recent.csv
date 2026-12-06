@@ -343,10 +343,10 @@ PLAY,Zen Riding Club,https://zenridingclub.jp/,山形 8/25,,,https://docs.overtu
 PLAY,蔵王高湯 わらべの里,https://www.zao.co.jp/warabe,山形 8/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 SPARK,Qureo(キュレオ)プログラミング教室 個別指導Wam 南高安校,https://www.k-wam.jp/school/osaka/yao-city/minami-takayasu.php,大阪 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 SPARK,ＫＩＣ塾,https://kic-juku.com/,大阪 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
-SPARK,一般社団法人チアファミリー,https://cheer-family.com/,大阪 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
-PLAY,八尾市立歴史民俗資料館,https://rekimin-yao.jp/,大阪 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
-SPARK,Ｆ２音楽教室,https://f2music.com/,大阪 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
-SPARK,ECC Juniahigashiyamamotoshinmachi Kyoshitsu,https://eccjuniorbs.jp/ht872226/,大阪 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,一般社団法人チアファミリー,https://cheer-family.com/,大阪 9/25,,https://cheer-family.com/contact-us/,https://docs.overturemaps.org/guides/places/,UNVERIFIED,2026-12-06,false,2026-12-06
+PLAY,八尾市立歴史民俗資料館,https://rekimin-yao.jp/,大阪 9/25,,https://rekimin-yao.jp/contact,https://docs.overturemaps.org/guides/places/,UNVERIFIED,2026-12-06,false,2026-12-06
+SPARK,Ｆ２音楽教室,https://f2music.com/,大阪 9/25,,https://f2music.com/contact/form/index.html,https://docs.overturemaps.org/guides/places/,UNVERIFIED,2026-12-06,false,2026-12-06
+SPARK,ECC Juniahigashiyamamotoshinmachi Kyoshitsu,https://eccjuniorbs.jp/ht872226/,大阪 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,2026-12-06
 SPARK,ペリカンイングリッシュスクール,https://pelican7.wixsite.com/mysite,名古屋 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 PLAY,MASUDAYA,https://walk-uny.com/hills-walk/shop/hills-00202.html,名古屋 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 SPARK,東進衛星予備校徳重校,https://www.toshin.com/es/map/6513.html,名古屋 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
@@ -372,3 +372,14 @@ SPARK,東進衛星予備校愛知日進駅前校,https://www.toshin.com/es/map/8
 PLAY,炭山陶芸,https://sumiyama.kyoto/,京都 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 PLAY,石山寺観光案内所,https://www.ishiyamadera.or.jp/,京都 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 SPARK,Vocal school Mele,https://vocalschoolmele.simdif.com/,水戸 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,Kanadel Music School,https://lit.link/kanadel,岐阜 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,スタジオじんき,https://studio.jinki.org/,岐阜 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,和太鼓日輪,https://hinowa.jinki.org/,岐阜 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+PLAY,レ・トロワ・アントゥルプ,https://shop.lt-entrepots.com/,岐阜 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,SSS進学教室江南教室,https://sss-konan.jimdo.com/,岐阜 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,ECC Junia Konanimaichibakyoshitsu,https://eccjuniorbs.jp/ht231768/,岐阜 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,教養堂 Kyoyodo,https://www.kyoyodo.com/,岐阜 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,NOVAバイリンガルKIDS 一宮浅井校,https://www.nova.co.jp/junior/schools/toukai/owari/ichinomiya_azai.html,岐阜 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,ナビ個別指導学院江南校,https://www.navi-school.com/school/aichi/kounan,岐阜 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,クリエイティブイングリッシュ 江南校,https://creative-english.site/,岐阜 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,体操教室 ひだか道場整体院 江南市,https://www.hidaka-dojo.com/,岐阜 9/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
