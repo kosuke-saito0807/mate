@@ -45,8 +45,23 @@ class NonbrandGuideTests(unittest.TestCase):
             self.assertIn('href="'+target+'"',source)
             self.assertTrue((path.parent/target).is_file(),target)
         self.assertIn('scope="row"',source)
-        self.assertIn('"dateModified":"2026-12-01"',source)
+        self.assertIn('"dateModified":"2026-12-08"',source)
+        self.assertIn('href="guide-lesson-trial-review.html#trial-comparison-title"',source)
+        self.assertIn('id="trial-comparison-title"',(path.parent/"guide-lesson-trial-review.html").read_text(encoding="utf-8"))
+        self.assertIn("mate_guide_consult_click",source)
+        self.assertIn("source_page:location.pathname",source)
         self.assertIn('href="https://care.kosodatemate.jp/consult.html?service=SPARK"',source)
+
+    def test_choice_guide_links_decision_tools_and_explains_travel_example(self):
+        source=(ROOT/"spark/guide-lessons-choice.html").read_text(encoding="utf-8")
+        for target in ("guide-lesson-age-fit.html#age-questions",
+                       "guide-lesson-trial-review.html#trial-comparison-title",
+                       "guide-lesson-total-cost.html"):
+            self.assertIn('href="'+target+'"',source)
+            self.assertTrue((ROOT/"spark"/target.split("#")[0]).is_file())
+        self.assertIn("仮の条件",source)
+        self.assertIn("月4回ならそれぞれ6時間と8時間",source)
+        self.assertIn('"dateModified":"2026-12-08"',source)
 
     def test_trial_comparison_sheet_is_static_and_links_existing_tools(self):
         path=ROOT / "spark/guide-lesson-trial-review.html"
@@ -84,6 +99,7 @@ class NonbrandGuideTests(unittest.TestCase):
         for sitemap,page in (("sitemap.xml","guide-infant-babysitter-first-use.html"),
                              ("spark/sitemap.xml","guide-lesson-trial-review.html"),
                              ("spark/sitemap.xml","guide-lesson-age-fit.html"),
+                             ("spark/sitemap.xml","guide-lessons-choice.html"),
                              ("spark/sitemap.xml","guide-lessons-age-one.html")):
             ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9"}
             url=next(x for x in ET.parse(ROOT / sitemap).findall("s:url",ns)
