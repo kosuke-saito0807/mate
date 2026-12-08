@@ -1,6 +1,6 @@
 {
   "editorial-akamon-mammy": {
-    "at": 1796684370,
+    "at": 1796773079,
     "reason": "Page.goto: Timeout 14500ms exceeded.\nCall log:\n  - navigating to \"https://akamon-mammy.com/\", waiting until \"commit\"\n"
   },
   "editorial-kidsline": {
@@ -12,7 +12,7 @@
     "reason": "HTTP 403"
   },
   "editorial-parmo-sapporo": {
-    "at": 1796684370,
+    "at": 1796773079,
     "reason": "Empty screenshot"
   }
 }
