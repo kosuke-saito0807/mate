@@ -11,10 +11,6 @@
     "at": 1796773096,
     "reason": "Page.goto: Timeout 14500ms exceeded.\nCall log:\n  - navigating to \"https://www.miratobi.co-site.jp/\", waiting until \"commit\"\n"
   },
-  "editorial-avex-dance": {
-    "at": 1796180259,
-    "reason": "HTTP 403"
-  },
   "editorial-biima-sports": {
     "at": 1796213750,
     "reason": "HTTP 403"
@@ -40,7 +36,7 @@
     "reason": "Empty screenshot"
   },
   "editorial-proglab": {
-    "at": 1796180259,
+    "at": 1796816391,
     "reason": "HTTP 403"
   },
   "editorial-proglab-foleohakata": {
@@ -48,7 +44,7 @@
     "reason": "HTTP 403"
   },
   "editorial-rokko-be": {
-    "at": 1796180259,
+    "at": 1796816391,
     "reason": "HTTP 403"
   },
   "editorial-star-programming": {
