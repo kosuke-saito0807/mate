@@ -141,7 +141,9 @@ class NonbrandGuideTests(unittest.TestCase):
             self.assertIn('href="'+url+'"',profile)
         for path in ("index.html","guides.html","spark/index.html","spark/operator.html"):
             source=(ROOT/path).read_text(encoding="utf-8")
-            self.assertRegex(source,r'<a href="(?:https://care\\.kosodatemate\\.jp/)?operator\\.html">[^<]*斎藤幸輔')
+            links = re.findall(r'<a href="([^"]+)">([^<]*)</a>',source)
+            self.assertTrue(any(href in ("operator.html","https://care.kosodatemate.jp/operator.html")
+                                and "斎藤幸輔" in label for href,label in links),path)
         ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9"}
         node=next(x for x in ET.parse(ROOT/"sitemap.xml").findall("s:url",ns) if x.findtext("s:loc",namespaces=ns)=="https://care.kosodatemate.jp/operator.html")
         self.assertEqual(node.findtext("s:lastmod",namespaces=ns),data["dateModified"])
