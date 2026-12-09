@@ -129,6 +129,25 @@ class NonbrandGuideTests(unittest.TestCase):
         for page in ("guide-sitter-choice.html","guide-infant-babysitter-first-use.html"):
             self.assertEqual(urls["https://care.kosodatemate.jp/"+page],"2026-12-04")
 
+    def test_founder_primary_profile_has_visible_discovery_links(self):
+        profile=(ROOT / "operator.html").read_text(encoding="utf-8")
+        self.assertIn('id="mate-projects"',profile)
+        data=json.loads(profile.split('<script type="application/ld+json">',1)[1].split('</script>',1)[0])
+        self.assertEqual(data["@type"],"ProfilePage")
+        self.assertEqual(data["mainEntity"]["name"],"斎藤幸輔")
+        self.assertEqual(data["mainEntity"]["url"],"https://care.kosodatemate.jp/operator.html")
+        self.assertEqual(data["dateModified"],"2026-12-09")
+        for url in ("https://care.kosodatemate.jp/sitter-directory.html","https://spark.kosodatemate.jp/school-directory.html","https://play.kosodatemate.jp/experiences"):
+            self.assertIn('href="'+url+'"',profile)
+        for path in ("index.html","guides.html","spark/index.html","spark/operator.html"):
+            source=(ROOT/path).read_text(encoding="utf-8")
+            links = re.findall(r'<a href="([^"]+)">([^<]*)</a>',source)
+            self.assertTrue(any(href in ("operator.html","https://care.kosodatemate.jp/operator.html")
+                                and "斎藤幸輔" in label for href,label in links),path)
+        ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9"}
+        node=next(x for x in ET.parse(ROOT/"sitemap.xml").findall("s:url",ns) if x.findtext("s:loc",namespaces=ns)=="https://care.kosodatemate.jp/operator.html")
+        self.assertEqual(node.findtext("s:lastmod",namespaces=ns),data["dateModified"])
+
     def test_tokyo_examples_match_public_unapproved_editorial_sources(self):
         cases = (
             ("guide-tokyo-babysitter-choice.html", "editorial-care.json",
