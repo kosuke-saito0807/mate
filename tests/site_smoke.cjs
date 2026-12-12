@@ -597,6 +597,47 @@ async function main() {
     await photoTest.locator('#qa-photos .mate-photo-prev').click();
     assert.equal(await photoTest.locator('#qa-photos .mate-photo-count').innerText(),'1 / 3');
     await photoTest.close();
+    // Real local browser verification of business onboarding: use current
+    // public records, never a fabricated approved listing in production.
+    const approvedRows=JSON.parse(fs.readFileSync('data.json','utf8'));
+    const approvedExample=approvedRows.find(r=>r&&r.verified===true&&r.status==='掲載許可'&&typeof r.id==='string'&&/^mate_care_[a-z0-9]+$/.test(r.id)&&typeof r.name==='string'&&r.name.trim());
+    for(const mobile of [false,true]){
+      const business=await checkPage(browser,'/business.html',mobile);
+      const box=business.locator('#approved-listing-example');
+      if(approvedExample){
+        await box.waitFor({state:'visible',timeout:5000});
+        assert.equal(await business.locator('#approved-listing-example-name').innerText(),approvedExample.name);
+        const detail=business.locator('#approved-listing-example-link');
+        assert.equal(await detail.getAttribute('href'),'provider.html?id='+encodeURIComponent(approvedExample.id));
+        await detail.click();
+        await business.waitForURL('**/provider.html?id='+encodeURIComponent(approvedExample.id));
+        await business.locator('#name').waitFor({state:'visible'});
+        await business.waitForFunction(expected=>document.getElementById('name').textContent===expected,approvedExample.name);
+        await business.goBack({waitUntil:'networkidle'});
+        await box.waitFor({state:'visible'});
+        await box.locator('a[href="#apply"]').click();
+        assert.equal(new URL(business.url()).hash,'#apply');
+      }else{
+        assert.equal(await box.isVisible(),false,'no example without a current approved record');
+      }
+      await business.close();
+    }
+    // No data, unapproved rows, and fetch failure must hide the entire example
+    // even when a prior visit has shown a real approved business.
+    for(const response of [
+      {status:200,contentType:'application/json',body:'[]'},
+      {status:200,contentType:'application/json',body:JSON.stringify([{id:'mate_care_qa',name:'QA未承認',verified:false,status:'掲載許可'}])},
+      {status:503,contentType:'text/plain',body:'unavailable'}
+    ]){
+      const page=await browser.newPage({viewport:{width:390,height:844}});
+      await page.route(/https?:\/\/www\.googletagmanager\.com\/.*/,route=>route.abort());
+      await page.route(BASE+'/data.json',route=>route.fulfill(response));
+      await page.goto(BASE+'/business.html',{waitUntil:'networkidle'});
+      assert.equal(await page.locator('#approved-listing-example').isVisible(),false,'example fails closed');
+      assert.equal(await page.locator('#approved-listing-example-link').getAttribute('href'),null);
+      assert.ok(await page.locator('#apply').isVisible(),'free application still accessible');
+      await page.close();
+    }
     // Public-site read-only probes. Sources outside this repo may block automation.
     // Navigation and screenshots only; never submit forms or send emails.
     const liveSites=[
