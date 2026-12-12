@@ -174,6 +174,18 @@ assert.equal(run("mateV4SyncReferralLedger()"),0,'idempotent referral import');
 assert.equal(referrals.length,2);
 assert.equal(inquiries.length,3,'source inquiry rows stay intact');
 // Internal review drafting is automatic but NEVER addresses an unverified prospect.
+delete settings.MATE_OWNER_REVIEW_DRAFTS_OPT_IN;
+delete settings.MATE_REVIEW_DRAFTS;
+assert.equal(run("mateV4PrepareReviewDrafts()"),'OFF','owner draft is off by default');
+assert.equal(reviewDrafts.length,0);
+settings.MATE_REVIEW_DRAFTS='ON';
+assert.equal(run("mateV4PrepareReviewDrafts()"),'OFF','legacy ON is not opt-in');
+assert.equal(reviewDrafts.length,0);
+settings.MATE_OWNER_REVIEW_DRAFTS_OPT_IN='YES';
+settings.MATE_REVIEW_DRAFTS='OFF';
+assert.equal(run("mateV4PrepareReviewDrafts()"),'OFF','explicit OFF overrides opt-in');
+assert.equal(reviewDrafts.length,0);
+delete settings.MATE_REVIEW_DRAFTS;
 assert.equal(run("mateV4PrepareReviewDrafts()"),1);
 assert.equal(reviewDrafts.length,1);
 assert.equal(reviewDrafts[0].to,'kosodatemate@gmail.com');
@@ -181,6 +193,9 @@ assert.match(reviewDrafts[0].subject,/社内確認専用・送信禁止/);
 assert.equal(review.length,2,'one internal review state reserved');
 assert.equal(review[1][4],'社内確認用ドラフト');
 assert.equal(run("mateV4PrepareReviewDrafts()"),0,'never duplicate a review draft');
+delete settings.MATE_OWNER_REVIEW_DRAFTS_OPT_IN;
+assert.equal(run("mateV4PrepareReviewDrafts()"),'OFF','revocation stops review drafts');
+assert.equal(reviewDrafts.length,1);
 
 // A reply to an actually sent campaign is attributed without auto-answering.
 leads[1][13]='営業可能候補';
