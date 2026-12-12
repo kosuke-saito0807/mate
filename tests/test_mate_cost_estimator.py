@@ -24,7 +24,7 @@ class CostEstimatorTests(unittest.TestCase):
                 self.assertIn('href="' + url + '"', html)
                 self.assertIn('name="robots" content="index,follow', html)
                 self.assertIn('data-mate-cost-estimator="' + service + '"', html)
-                self.assertIn('src="assets/mate-cost-estimator.js"', html)
+                self.assertIn('src="assets/mate-cost-estimator.js?v=20261212-compare"', html)
                 self.assertIn('data-cost-result', html)
                 self.assertIn('aria-live="polite"', html)
                 self.assertIn("外部", html)
