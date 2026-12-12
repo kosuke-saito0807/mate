@@ -74,6 +74,13 @@ class OutreachNoBccTests(unittest.TestCase):
         self.assertIn("stopped.has(email)",audit)
         self.assertNotIn("GmailApp.sendEmail(",audit)
 
+    def test_contact_link_resolution_keeps_same_business_https_boundary(self):
+        resolver=SRC.split("function mateV4AuditLinkUrl_(href,baseUrl){",1)[1].split("function mateV4ContactLink_",1)[0]
+        self.assertIn("mateV4Https_(url)",resolver)
+        self.assertIn("mateV4SameBusinessHost_(url,base)",resolver)
+        self.assertNotIn("UrlFetchApp",resolver)
+        self.assertNotIn("GmailApp",resolver)
+
     def test_business_site_redirects_do_not_follow_third_parties(self):
         getter=SRC.split("function mateV4PublicHtml_(url){",1)[1].split("function mateV4ContactLink_",1)[0]
         self.assertIn("followRedirects:false",getter)
