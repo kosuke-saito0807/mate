@@ -377,9 +377,24 @@ context.MailApp.sendEmail=({to})=>{
   assert.equal(to,'kosodatemate@gmail.com');
   internalDigest++;
 };
+delete settings.MATE_OWNER_ROUTINE_DIGEST_OPT_IN;
+delete settings.MATE_GROWTH_DIGEST;
+assert.equal(run('mateV4DailyGrowthDigest()'),'OFF','routine email defaults to disabled');
+assert.equal(internalDigest,0);
+settings.MATE_GROWTH_DIGEST='ON';
+assert.equal(run('mateV4DailyGrowthDigest()'),'OFF','legacy ON is not new opt-in');
+assert.equal(internalDigest,0);
+settings.MATE_OWNER_ROUTINE_DIGEST_OPT_IN='YES';
+settings.MATE_GROWTH_DIGEST='OFF';
+assert.equal(run('mateV4DailyGrowthDigest()'),'OFF','explicit OFF overrides opt-in');
+assert.equal(internalDigest,0);
+delete settings.MATE_GROWTH_DIGEST;
 assert.equal(run('mateV4DailyGrowthDigest()').day,'2026-10-31');
 assert.equal(internalDigest,1,'one operator-only digest');
 assert.equal(run('mateV4DailyGrowthDigest()'),'ALREADY_DONE','no repeated operator digest');
+assert.equal(internalDigest,1);
+delete settings.MATE_OWNER_ROUTINE_DIGEST_OPT_IN;
+assert.equal(run('mateV4DailyGrowthDigest()'),'OFF','revoked opt-in stops even previously enabled digest');
 assert.equal(internalDigest,1);
 // Reject falsely extracted asset names before any prospect can enter the send queue.
 assert.equal(run("mateV4Email_('mail@2x.png')"),'','image filename must not be a mailbox');
