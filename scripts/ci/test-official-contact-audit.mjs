@@ -43,8 +43,8 @@ test('consider linked first-party page when link text says inquiries', () => {
 
 test('public contact parser does not infer sales permission or send email', () => {
   assert.ok(!/GmailApp\.sendEmail|MailApp\.sendEmail/.test(
-    script.slice(script.indexOf('function mateV4ContactLink_('),
-      script.indexOf('/** Find an official company/about page'))));
+    script.slice(script.indexOf('function mateV4AuditLinkUrl_('),
+      script.indexOf('function mateV4SalesRefusal_('))));
   const email = context.mateV4PublishedEmails_(
     '<a href="mailto:info@company-contact.jp">公開会社窓口</a>');
   assert.equal(email.length, 1);
