@@ -9,6 +9,7 @@
     document.getElementById('directory-filter');
   var output = document.getElementById('directory-filter-result');
   var empty = document.getElementById('empty');
+  var reset = document.getElementById('directory-reset');
   var cards = Array.from(document.querySelectorAll('.provider[data-region]'));
   var sections = Array.from(document.querySelectorAll('#directory-content .group'));
   if (!select || !query || !output || !empty || !cards.length) return;
@@ -68,11 +69,12 @@
         .some(function (card) { return !card.hidden; });
     });
     empty.hidden = count !== 0;
+    if (reset) reset.disabled = !query.value && !region;
     output.textContent = count + '件を表示（全' + cards.length +
       '件）。記載地域で絞り込んでいます。実際の提供地域・受け入れ条件は公式サイトでご確認ください。';
   }
   query.addEventListener('input', apply, {passive:true});
-  select.addEventListener('change', function () {
+  function writeRegion() {
     // Only a public prefecture label enters the address bar, not free text.
     try {
       var url = new URL(window.location.href);
@@ -80,7 +82,17 @@
       else url.searchParams.delete('region');
       window.history.replaceState(null, '', url.toString());
     } catch (_) {}
-    apply();
-  });
+  }
+  select.addEventListener('change', function () { writeRegion(); apply(); });
+  if (reset) {
+    reset.hidden = false;
+    reset.addEventListener('click', function () {
+      query.value = '';
+      select.value = '';
+      writeRegion();
+      apply();
+      query.focus();
+    });
+  }
   apply();
 }());
