@@ -29,7 +29,7 @@ const MATE_V4=Object.freeze({
   sources:'収集元設定V1',leads:'営業候補_自動収集',
   sent:'営業送信ログV4',optouts:'配信停止V1',
   inquiries:'問い合わせ管理',referrals:'送客実績V1',
-  maxCSVBytes:600000,maxNewLeadsPerRun:200,version:'2026-12-01-contact-audit-fairness'
+  maxCSVBytes:600000,maxNewLeadsPerRun:200,version:'2026-12-12-owner-digest-opt-in'
 });
 function mateV4Book_(){
   if(String(Session.getEffectiveUser().getEmail()||'').toLowerCase()!==MATE_V4.account)
@@ -2742,8 +2742,12 @@ function installMateAutoOpsV4(){
 
 /** Owner-only aggregate morning report: no prospect identities or PII. */
 function mateV4DailyGrowthDigest(){
-  const book=mateV4Book_(),props=PropertiesService.getScriptProperties();
-  if(props.getProperty('MATE_GROWTH_DIGEST')==='OFF')return 'OFF';
+  const props=PropertiesService.getScriptProperties();
+  // Routine owner email is disabled unless explicitly re-enabled after the
+  // 2026-12-12 owner request. Old/default settings do not constitute opt-in.
+  if(props.getProperty('MATE_GROWTH_DIGEST')==='OFF'||
+     props.getProperty('MATE_OWNER_ROUTINE_DIGEST_OPT_IN')!=='YES')return 'OFF';
+  const book=mateV4Book_();
   const today=mateV4Jst_().slice(0,10),key='MATE_GROWTH_DIGEST_LAST';
   const yesterday=Utilities.formatDate(new Date(Date.now()-86400000),
     'Asia/Tokyo','yyyy-MM-dd');
@@ -2821,6 +2825,9 @@ function installMateV4DailyDigest(){
   mateV4Book_();
   for(const trigger of ScriptApp.getProjectTriggers())
     if(trigger.getHandlerFunction()==='mateV4DailyGrowthDigest')ScriptApp.deleteTrigger(trigger);
+  const props=PropertiesService.getScriptProperties();
+  if(props.getProperty('MATE_GROWTH_DIGEST')==='OFF'||
+     props.getProperty('MATE_OWNER_ROUTINE_DIGEST_OPT_IN')!=='YES')return '日次サマリー停止中。外部営業・申請通知は変更しません。';
   ScriptApp.newTrigger('mateV4DailyGrowthDigest').timeBased()
     .atHour(9).everyDays(1).inTimezone('Asia/Tokyo').create();
   return 'MATE日次サマリーを午前9時台に運営者本人へ1日1通。外部営業送信スイッチは変更しません。';
