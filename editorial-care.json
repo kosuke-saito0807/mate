@@ -874,5 +874,41 @@
     "reviewedAt": "2026-12-02",
     "editorial": true,
     "approved": false
+  },
+  {
+    "id": "editorial-alicechildmate-nagano",
+    "name": "NPO法人アリスチャイルドメイト",
+    "region": "長野県",
+    "category": "ベビーシッター・訪問保育",
+    "description": "長野市を拠点とし、自宅などへの訪問保育、病児保育、産前・産後ケアを案内しています。病児保育には対象外の疾患や医療行為があります。対応地域・利用条件・料金は公式サイトでご確認ください。",
+    "url": "https://alicechildmate.com/",
+    "source": "https://alicechildmate.com/",
+    "reviewedAt": "2026-12-12",
+    "editorial": true,
+    "approved": false
+  },
+  {
+    "id": "editorial-kidslife-niigata",
+    "name": "キッズライフ",
+    "region": "新潟県",
+    "category": "ベビーシッター・訪問保育",
+    "description": "新潟市で自宅・職場・外出先への出張保育や同行保育を案内しています。新生児から小学生までを対象とする案内があります。当日利用は空き状況等の条件があるため、公式サイトでご確認ください。",
+    "url": "https://kidslife-babysit.com/babysitting/",
+    "source": "https://kidslife-babysit.com/babysitting/",
+    "reviewedAt": "2026-12-12",
+    "editorial": true,
+    "approved": false
+  },
+  {
+    "id": "editorial-cocoru-kumamoto",
+    "name": "babysitter COCORU",
+    "region": "熊本県",
+    "category": "ベビーシッター・訪問保育",
+    "description": "熊本市で訪問保育や送迎、外出時のサポートを案内しています。対象年齢は生後半年から15歳と案内されています。利用可能日時、交通費や割増料金等は公式サイトでご確認ください。",
+    "url": "https://cocoru-hoiku.com/service/",
+    "source": "https://cocoru-hoiku.com/service/",
+    "reviewedAt": "2026-12-12",
+    "editorial": true,
+    "approved": false
   }
 ]
