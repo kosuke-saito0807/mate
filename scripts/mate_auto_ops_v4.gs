@@ -29,7 +29,7 @@ const MATE_V4=Object.freeze({
   sources:'収集元設定V1',leads:'営業候補_自動収集',
   sent:'営業送信ログV4',optouts:'配信停止V1',
   inquiries:'問い合わせ管理',referrals:'送客実績V1',
-  maxCSVBytes:600000,maxNewLeadsPerRun:200,version:'2026-12-12-owner-notifications-opt-in'
+  maxCSVBytes:600000,maxNewLeadsPerRun:200,version:'2026-12-12-contact-link-resolution'
 });
 function mateV4Book_(){
   if(String(Session.getEffectiveUser().getEmail()||'').toLowerCase()!==MATE_V4.account)
@@ -982,38 +982,50 @@ function mateV4PublicHtml_(url){
   }
   return '';
 }
+// Resolve only first-party HTTPS links, including relative paths from a
+// bare homepage URL. Preserve the actual www origin and normalize dot paths.
+// This helper is a discovery hint, never permission to send a message.
+function mateV4AuditLinkUrl_(href,baseUrl){
+  const base=String(baseUrl||'').trim();
+  const raw=String(href||'').replace(/&amp;/gi,'&').trim();
+  if(!mateV4Https_(base)||!raw||raw.length>500||/[\\\s<>"']/g.test(raw)||
+     /^(?:#|\?|\/\/)/.test(raw))return '';
+  let url='';
+  if(/^https:\/\//i.test(raw))url=raw;
+  else if(/^[a-z][a-z0-9+.-]*:/i.test(raw))return '';
+  else{
+    const match=base.match(/^(https:\/\/[^/?#]+)([^?#]*)/i);
+    if(!match)return '';
+    const origin=match[1],basePath=match[2]||'/';
+    const path=raw.startsWith('/')?raw:basePath.slice(0,basePath.lastIndexOf('/')+1)+raw;
+    const parts=path.split(/[?#]/),cleanPath=parts[0],suffix=path.slice(cleanPath.length);
+    const segments=[];
+    for(const segment of cleanPath.split('/')){
+      if(segment==='..'){if(segments.length)segments.pop();}
+      else if(segment&&segment!=='.')segments.push(segment);
+    }
+    url=origin+'/'+segments.join('/')+(segments.length&&cleanPath.endsWith('/')?'/':'')+suffix;
+  }
+  url=url.split('#')[0];
+  if(!mateV4Https_(url)||!mateV4SameBusinessHost_(url,base)||url===base||
+     url===base.replace(/\/$/,'')||url.replace(/\/$/,'')===base.replace(/\/$/,''))return '';
+  return url;
+}
 function mateV4ContactLink_(html,baseUrl){
-  const host=mateV4Host_(baseUrl),root='https://'+host;
-  if(!host)return '';
-  const pattern=/\bhref\s*=\s*["']([^"']{1,500})["']/gi;
+  if(!mateV4Https_(baseUrl))return '';
+  const pattern=/<a\b[^>]*\bhref\s*=\s*["']([^"']{1,500})["'][^>]*>([\s\S]{0,700}?)<\/a\s*>/gi;
   const text=String(html||''),found=new Set();
   let m,best='',bestScore=-1;
-  // A public "corporate partnerships" contact is usually more relevant
-  // than the first generic consumer support link in the HTML header.
-  // Ranking changes WHICH SAME-HOST PAGE IS READ, never permission to email.
+  // A first-party business/partnership contact is preferred to consumer help.
+  // Ranking determines the page to read, never permission to contact.
   while((m=pattern.exec(text))){
-    const href=m[1].replace(/&amp;/gi,'&');
-    const following=text.slice(pattern.lastIndex,pattern.lastIndex+700);
-    const label=following.split(/<\/a\s*>/i)[0]
-      .replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ');
+    const href=m[1],label=m[2].replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ');
     const joint=href+' '+label;
     const contact=/(?:contact|inquir|toiawase|otoiawase|form|お問い?合わ?せ|お問合せ|問合せ|連絡先|ご相談|窓口)/i;
     const corporate=/(?:partner|partnership|business|b2b|法人|提携|協業|事業者|企業様|取引|媒体|営業窓口)/i;
     if(!contact.test(joint)&&!corporate.test(joint))continue;
-    if(/^(?:mailto:|javascript:|data:|\/\/)/i.test(href))continue;
-    let url='';
-    if(/^https:\/\//i.test(href))url=href;
-    else if(href.startsWith('/'))url=root+href;
-    else if(!/^[a-z]+:/i.test(href)){
-      const stripped=baseUrl.replace(/[?#].*$/,'');
-      const prefix=stripped.slice(0,stripped.lastIndexOf('/')+1);
-      // Apps Script does not offer browser URL normalization; strip harmless
-      // leading ./ segments before fetching same-host public contact links.
-      url=prefix+href.replace(/^(?:\.\/)+/,'');
-    }
-    url=url.split('#')[0];
-    if(!mateV4Https_(url)||!mateV4SameBusinessHost_(url,baseUrl)||
-       url===baseUrl||found.has(url))continue;
+    const url=mateV4AuditLinkUrl_(href,baseUrl);
+    if(!url||found.has(url))continue;
     found.add(url);
     const score=(corporate.test(href)?10:0)+(corporate.test(label)?7:0)+
       (contact.test(href)?4:0)+(contact.test(label)?2:0);
@@ -1021,30 +1033,24 @@ function mateV4ContactLink_(html,baseUrl){
   }
   return best;
 }
-/** Find an official company/about page as a third audit source.
- * Some operators publish role addresses only on company-information pages.
- * Never follow external links and never submit any forms.
+/** Find a same-host company/about page. Links with Japanese company labels
+ * are useful even when their path is an opaque CMS page ID.
+ * Never follow external links and never submit forms.
  */
 function mateV4CompanyLink_(html,baseUrl){
-  const host=mateV4Host_(baseUrl),root='https://'+host;
-  if(!host)return '';
-  const pattern=/\bhref\s*=\s*["']([^"']{1,500})["']/gi;
-  let match;
-  while((match=pattern.exec(String(html||'')))){
-    const href=match[1].replace(/&amp;/gi,'&');
-    if(!/(?:company|corporate|about(?:-us)?|profile|会社概要|企業情報|運営会社)/i.test(href)||
-       /^(?:mailto:|javascript:|data:|\/\/)/i.test(href))continue;
-    let url='';
-    if(/^https:\/\//i.test(href))url=href;
-    else if(href.startsWith('/'))url=root+href;
-    else if(!/^[a-z]+:/i.test(href)){
-      const stripped=baseUrl.replace(/[?#].*$/,'');
-      url=stripped.slice(0,stripped.lastIndexOf('/')+1)+href;
-    }
-    if(mateV4Https_(url)&&mateV4SameBusinessHost_(url,baseUrl)&&url!==baseUrl)
-      return url;
+  if(!mateV4Https_(baseUrl))return '';
+  const pattern=/<a\b[^>]*\bhref\s*=\s*["']([^"']{1,500})["'][^>]*>([\s\S]{0,700}?)<\/a\s*>/gi;
+  const company=/(?:company|corporate|about(?:-us)?|profile|outline|会社概要|企業情報|会社案内|運営会社)/i;
+  let m,best='',bestScore=-1;
+  while((m=pattern.exec(String(html||'')))){
+    const href=m[1],label=m[2].replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ');
+    if(!company.test(href)&&!company.test(label))continue;
+    const url=mateV4AuditLinkUrl_(href,baseUrl);
+    if(!url)continue;
+    const score=(company.test(label)?5:0)+(company.test(href)?3:0);
+    if(score>bestScore){best=url;bestScore=score;}
   }
-  return '';
+  return best;
 }
 function mateV4SalesRefusal_(html){
   const t=String(html||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').slice(0,250000);
