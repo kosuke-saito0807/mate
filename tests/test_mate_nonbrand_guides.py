@@ -162,6 +162,25 @@ class NonbrandGuideTests(unittest.TestCase):
         self.assertNotIn("mate_care_3a29e1c1eb6f4f1b",source)
         self.assertNotIn("株式会社ポピンズシッター",source)
 
+    def test_cost_comparison_is_private_and_requires_matching_scope(self):
+        for base,page in (("","guide-sitter-hourly-cost.html"),("spark/","guide-lesson-total-cost.html")):
+            source=(ROOT/(base+page)).read_text(encoding="utf-8")
+            script=(ROOT/(base+"assets/mate-cost-estimator.js")).read_text(encoding="utf-8")
+            for attr in ("data-cost-compare hidden","data-cost-save disabled","data-cost-clear disabled","data-cost-comparison"):
+                self.assertIn(attr,source)
+            self.assertIn("current.scope !== baseline.scope",script)
+            self.assertIn("baseline = {cost:current.cost,scope:current.scope}",script)
+            self.assertIn("baseline = null",script)
+            self.assertIn("Math.round(current.cost) - Math.round(baseline.cost)",script)
+            self.assertNotIn("localStorage",script)
+            self.assertNotIn("sessionStorage",script)
+            self.assertNotIn("fetch(",script)
+            self.assertNotIn("sendBeacon",script)
+            self.assertIn('"dateModified":"2026-12-12"',source)
+            ns={"s":"http://www.sitemaps.org/schemas/sitemap/0.9"}
+            node=next(x for x in ET.parse(ROOT/(base+"sitemap.xml")).findall("s:url",ns) if x.findtext("s:loc",namespaces=ns).endswith("/"+page))
+            self.assertEqual(node.findtext("s:lastmod",namespaces=ns),"2026-12-12")
+
     def test_tokyo_examples_match_public_unapproved_editorial_sources(self):
         cases = (
             ("guide-tokyo-babysitter-choice.html", "editorial-care.json",
