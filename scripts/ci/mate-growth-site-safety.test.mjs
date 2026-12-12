@@ -27,7 +27,7 @@ test('candidate normalization is not outreach consent or verified HTTPS availabi
   assert.equal(fn.mateV4Host_(normalized),'nonexistent-business.example.jp');
 });
 
-const contactStart=source.indexOf('function mateV4ContactLink_(');
+const contactStart=source.indexOf('function mateV4AuditLinkUrl_(');
 const contactEnd=source.indexOf('function mateV4CompanyLink_(',contactStart);
 const emailStart=source.indexOf('function mateV4RoleEmail_(');
 const emailEnd=source.indexOf('/*\n * Visits up to',emailStart);
