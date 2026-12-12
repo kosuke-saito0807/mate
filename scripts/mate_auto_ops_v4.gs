@@ -29,7 +29,7 @@ const MATE_V4=Object.freeze({
   sources:'収集元設定V1',leads:'営業候補_自動収集',
   sent:'営業送信ログV4',optouts:'配信停止V1',
   inquiries:'問い合わせ管理',referrals:'送客実績V1',
-  maxCSVBytes:600000,maxNewLeadsPerRun:200,version:'2026-12-12-owner-digest-opt-in'
+  maxCSVBytes:600000,maxNewLeadsPerRun:200,version:'2026-12-12-owner-notifications-opt-in'
 });
 function mateV4Book_(){
   if(String(Session.getEffectiveUser().getEmail()||'').toLowerCase()!==MATE_V4.account)
@@ -1747,8 +1747,12 @@ function mateV4SendOutreach(){
  * Maximum three per JST day, one from each service.
  */
 function mateV4PrepareReviewDrafts(){
-  const b=mateV4Book_(),props=PropertiesService.getScriptProperties();
-  if(props.getProperty('MATE_REVIEW_DRAFTS')==='OFF')return 'OFF';
+  const props=PropertiesService.getScriptProperties();
+  // Unverified candidates remain in the CRM for the automated audit. Do not
+  // generate routine owner-only Gmail drafts without a new explicit opt-in.
+  if(props.getProperty('MATE_REVIEW_DRAFTS')==='OFF'||
+     props.getProperty('MATE_OWNER_REVIEW_DRAFTS_OPT_IN')!=='YES')return 'OFF';
+  const b=mateV4Book_();
   const dest=mateV4Tab_(b,'営業審査下書きV4');
   const drafted=mateV4Rows_(dest),today=mateV4Jst_().slice(0,10);
   const done=new Set(drafted.map(x=>x['候補キー']).filter(Boolean));

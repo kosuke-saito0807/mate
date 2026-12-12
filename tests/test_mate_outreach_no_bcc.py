@@ -122,6 +122,16 @@ class OutreachNoBccTests(unittest.TestCase):
         self.assertLess(installer.index("MATE_OWNER_ROUTINE_DIGEST_OPT_IN"),installer.index("ScriptApp.newTrigger('mateV4DailyGrowthDigest')"))
         self.assertNotIn("setProperty('MATE_OWNER_ROUTINE_DIGEST_OPT_IN'",SRC)
 
+    def test_routine_owner_review_draft_requires_fresh_opt_in(self):
+        section=SRC.split("function mateV4PrepareReviewDrafts(){",1)[1].split("function mateV4TrackReplies(){",1)[0]
+        gate="props.getProperty('MATE_OWNER_REVIEW_DRAFTS_OPT_IN')!=='YES')return 'OFF';"
+        self.assertIn(gate,section)
+        self.assertLess(section.index(gate),section.index("mateV4Book_()"))
+        self.assertLess(section.index(gate),section.index("GmailApp.createDraft("))
+        self.assertIn("props.getProperty('MATE_REVIEW_DRAFTS')==='OFF'",section)
+        self.assertNotIn("setProperty('MATE_OWNER_REVIEW_DRAFTS_OPT_IN'",SRC)
+        self.assertNotIn("GmailApp.sendEmail(",section)
+
     def test_backlog_diagnosis_separates_evidence_from_permission(self):
         section = SRC.split("function diagnoseMateV4Backlog(){", 1)[1].split(
             "function diagnoseMateV4Health(){", 1)[0]
