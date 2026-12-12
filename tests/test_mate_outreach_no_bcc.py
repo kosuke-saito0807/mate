@@ -139,6 +139,19 @@ class OutreachNoBccTests(unittest.TestCase):
         self.assertNotIn("setProperty('MATE_OWNER_REVIEW_DRAFTS_OPT_IN'",SRC)
         self.assertNotIn("GmailApp.sendEmail(",section)
 
+    def test_idle_contact_audit_uses_existing_trigger_with_bounded_no_send_work(self):
+        helper=SRC.split("function mateV4TryIdleContactAudit_(p,stamp){",1)[1].split("function mateV4FastOutreachCycle(){",1)[0]
+        self.assertIn("MATE_FAST_CONTACT_AUDIT_LAST_HOUR",helper)
+        self.assertLess(helper.index("p.setProperty("),helper.index("mateV4AuditOfficialContacts(Date.now()+75000,1,service)"))
+        self.assertNotIn("GmailApp",helper)
+        self.assertNotIn("MailApp",helper)
+        self.assertNotIn("mateV4SendOutreach",helper)
+        fast=SRC.split("function mateV4FastOutreachCycle(){",1)[1].split("function mateV4EnsureFastOutreachTrigger_",1)[0]
+        self.assertLess(fast.index("if(p.getProperty(gmailCooldownKey)===todayJst)"),fast.index("mateV4TryIdleContactAudit_"))
+        self.assertLess(fast.index("if(preliminaryReady===0&&minute>=10&&minute<50)"),fast.index("mateV4TryIdleContactAudit_"))
+        self.assertIn("const batchSize=arguments[1]===1?1:regularBatchSize;",SRC)
+        self.assertIn("mateV4AuditOfficialContacts(optionalDeadline)",SRC)
+
     def test_backlog_diagnosis_separates_evidence_from_permission(self):
         section = SRC.split("function diagnoseMateV4Backlog(){", 1)[1].split(
             "function diagnoseMateV4Health(){", 1)[0]

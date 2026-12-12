@@ -85,3 +85,35 @@ test('relative resolver rejects external hosts, unsafe schemes and credentials',
     assert.equal(context.mateV4AuditLinkUrl_(href,'https://example.co.jp/'),'');
   }
 });
+
+test('idle audit reserves at most one slot per hour, rotates service, and never sends',()=>{
+  const props={};
+  const p={getProperty:k=>props[k]||null,setProperty:(k,v)=>{props[k]=v;}};
+  const calls=[];
+  const original=context.mateV4AuditOfficialContacts;
+  try{
+    context.mateV4AuditOfficialContacts=(deadline,cap,service)=>{
+      calls.push({deadline,cap,service});
+      assert.equal(props.MATE_FAST_CONTACT_AUDIT_LAST_HOUR!==undefined,true);
+      return {checked:1,eligible:0,discovered:0,outcomes:{budgetDeferred:0}};
+    };
+    assert.match(context.mateV4TryIdleContactAudit_(p,'2026-12-12 10:14:00'),/CHECKED=1,READY=0/);
+    assert.equal(context.mateV4TryIdleContactAudit_(p,'2026-12-12 10:29:00'),'ALREADY_CHECKED');
+    assert.equal(calls.length,1);
+    assert.equal(calls[0].cap,1);
+    assert.equal(calls[0].service,'SPARK');
+    assert.match(context.mateV4TryIdleContactAudit_(p,'2026-12-12 11:14:00'),/CHECKED=1/);
+    assert.equal(calls[1].service,'PLAY');
+    props.MATE_FAST_CONTACT_AUDIT='OFF';
+    assert.equal(context.mateV4TryIdleContactAudit_(p,'2026-12-12 12:14:00'),'OFF');
+    delete props.MATE_FAST_CONTACT_AUDIT;
+    props.MATE_PUBLIC_SITE_AUDIT='OFF';
+    assert.equal(context.mateV4TryIdleContactAudit_(p,'2026-12-12 12:14:00'),'OFF');
+    delete props.MATE_PUBLIC_SITE_AUDIT;
+    context.mateV4AuditOfficialContacts=()=>{throw Error('temporary failure')};
+    assert.equal(context.mateV4TryIdleContactAudit_(p,'2026-12-12 12:14:00'),'FAILED_NO_SEND');
+    assert.equal(context.mateV4TryIdleContactAudit_(p,'2026-12-12 12:29:00'),'ALREADY_CHECKED');
+    const source=script.slice(script.indexOf('function mateV4TryIdleContactAudit_('),script.indexOf('function mateV4FastOutreachCycle(){'));
+    assert.ok(!/GmailApp|MailApp|mateV4SendOutreach/.test(source));
+  }finally{context.mateV4AuditOfficialContacts=original;}
+});

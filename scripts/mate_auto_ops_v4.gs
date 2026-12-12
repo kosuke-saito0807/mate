@@ -29,7 +29,7 @@ const MATE_V4=Object.freeze({
   sources:'収集元設定V1',leads:'営業候補_自動収集',
   sent:'営業送信ログV4',optouts:'配信停止V1',
   inquiries:'問い合わせ管理',referrals:'送客実績V1',
-  maxCSVBytes:600000,maxNewLeadsPerRun:200,version:'2026-12-12-contact-link-resolution-v2'
+  maxCSVBytes:600000,maxNewLeadsPerRun:200,version:'2026-12-12-idle-contact-audit'
 });
 function mateV4Book_(){
   if(String(Session.getEffectiveUser().getEmail()||'').toLowerCase()!==MATE_V4.account)
@@ -1119,6 +1119,13 @@ function mateV4AuditOfficialContacts(){
   const sentKeys=new Set(sentLogs.map(x=>x['候補キー']).filter(Boolean));
   const pitchedHosts=mateV4PreviouslyPitchedHosts_(sentLogs);
   const eligibleServices=['CARE','SPARK','PLAY'];
+  // A bounded idle audit starts with a different service each hour.
+  // The regular hourly audit keeps its existing order and three-row cap.
+  const preferred=arguments[2];
+  if(eligibleServices.includes(preferred)){
+    eligibleServices.splice(eligibleServices.indexOf(preferred),1);
+    eligibleServices.unshift(preferred);
+  }
   // Prioritize businesses that have never been attempted. Distribute audit
   // effort across services so a large SPARK backlog cannot starve CARE/PLAY.
   // Treat any send reservation (including ambiguous failures) as attempted.
@@ -1175,8 +1182,10 @@ function mateV4AuditOfficialContacts(){
   // property. Previously 12 prospects x up to four HTTPS pages/redirects
   // could exceed the six-minute Apps Script execution limit.
   const requested=Number(p.getProperty('MATE_PUBLIC_AUDIT_BATCH')||3);
-  const batchSize=Number.isFinite(requested)?
+  const regularBatchSize=Number.isFinite(requested)?
     Math.min(3,Math.max(1,Math.floor(requested))):3;
+  // The 15-minute idle runner may only reduce, never increase, this cap.
+  const batchSize=arguments[1]===1?1:regularBatchSize;
   const today=mateV4Jst_().slice(0,10);
   for(const x of leads){
     // Leave room for a slow HTTPS fetch (and a final heartbeat).
@@ -2633,6 +2642,24 @@ function mateV4FastZeroSendReason_(){
   return (preliminary?'REVIEWED_PROSPECTS_NEED_HISTORY_CHECK ':
     'NO_PRELIMINARY_SENDABLE_PROSPECTS ')+base+' prelim='+preliminary;
 }
+// Reuse idle capacity in the existing fast trigger without adding another
+// trigger, consuming Gmail calls, or changing send permissions. At most one
+// additional candidate per JST hour; reserve before starting network work.
+function mateV4TryIdleContactAudit_(p,stamp){
+  if(p.getProperty('MATE_PUBLIC_SITE_AUDIT')==='OFF'||
+     p.getProperty('MATE_FAST_CONTACT_AUDIT')==='OFF')return 'OFF';
+  const slot=String(stamp||'').slice(0,13);
+  if(!/^\d{4}-\d{2}-\d{2} \d{2}$/.test(slot))return 'INVALID_SLOT';
+  if(p.getProperty('MATE_FAST_CONTACT_AUDIT_LAST_HOUR')===slot)return 'ALREADY_CHECKED';
+  p.setProperty('MATE_FAST_CONTACT_AUDIT_LAST_HOUR',slot);
+  const service=['CARE','SPARK','PLAY'][Number(slot.slice(-2))%3];
+  try{
+    const result=mateV4AuditOfficialContacts(Date.now()+75000,1,service);
+    if(!result||typeof result!=='object')return 'NO_RESULT';
+    return 'CHECKED='+Number(result.checked||0)+',READY='+Number(result.eligible||0)+
+      ',NEW_MAIL='+Number(result.discovered||0)+',DEFERRED='+Number(result.outcomes&&result.outcomes.budgetDeferred||0);
+  }catch(e){return 'FAILED_NO_SEND';}
+}
 function mateV4FastOutreachCycle(){
   const lock=LockService.getScriptLock();
   if(!lock.tryLock(1000))return 'SKIP_LOCK';
@@ -2679,6 +2706,10 @@ function mateV4FastOutreachCycle(){
     if(preliminaryReady===0&&minute>=10&&minute<50){
       status='CYCLE_COMPLETED';
       detail='NO_REVIEWED_UNSENT_LEADS_GMAIL_SCAN_HOURLY_ONLY';
+      // Shared script lock and earlier Gmail cooldown check still apply.
+      // Newly ready candidates wait for the next full guarded send cycle.
+      const idleAudit=mateV4TryIdleContactAudit_(p,mateV4Jst_());
+      detail+=';IDLE_CONTACT_AUDIT='+idleAudit;
       return {mode:'FAST_15_MIN',sent:0,reason:detail};
     }
     const optouts=mateV4OptoutInbox();
