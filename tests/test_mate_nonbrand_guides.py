@@ -148,6 +148,20 @@ class NonbrandGuideTests(unittest.TestCase):
         node=next(x for x in ET.parse(ROOT/"sitemap.xml").findall("s:url",ns) if x.findtext("s:loc",namespaces=ns)=="https://care.kosodatemate.jp/operator.html")
         self.assertEqual(node.findtext("s:lastmod",namespaces=ns),data["dateModified"])
 
+    def test_business_approved_example_uses_current_public_data_and_fails_closed(self):
+        source=(ROOT/"business.html").read_text(encoding="utf-8")
+        self.assertIn('id="approved-listing-example" hidden',source)
+        self.assertIn("fetch('data.json',{cache:'no-store',credentials:'same-origin'})",source)
+        self.assertIn("r.verified===true",source)
+        self.assertIn("r.status==='掲載許可'",source)
+        self.assertIn("textContent=row.name",source)
+        self.assertIn("'provider.html?id='+encodeURIComponent(row.id)",source)
+        self.assertIn("box.hidden=false",source)
+        self.assertIn("No approved example is displayed",source)
+        self.assertIn("事業者未確認・未承認の紹介",source)
+        self.assertNotIn("mate_care_3a29e1c1eb6f4f1b",source)
+        self.assertNotIn("株式会社ポピンズシッター",source)
+
     def test_tokyo_examples_match_public_unapproved_editorial_sources(self):
         cases = (
             ("guide-tokyo-babysitter-choice.html", "editorial-care.json",
