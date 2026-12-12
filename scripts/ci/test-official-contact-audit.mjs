@@ -62,3 +62,26 @@ test('audit dates and retry classes distinguish missing mailbox from transient f
   assert.ok(script.indexOf("mateV4AuditDate_(a['最終確認結果']).localeCompare") <
     script.indexOf("mateV4FitScore_(b)-mateV4FitScore_(a)", script.indexOf("eligibleServices.forEach(service=>buckets")));
 });
+
+test('resolve ordinary links from bare homepage and preserve the www origin',()=>{
+  assert.equal(contact('<a href="contact/">お問い合わせ</a>','https://www.example.co.jp'),
+    'https://www.example.co.jp/contact/');
+  assert.equal(contact('<a href="/business/contact/">法人向け</a>','https://www.example.co.jp/'),
+    'https://www.example.co.jp/business/contact/');
+  assert.equal(contact('<a href="../contact/">お問い合わせ</a>','https://example.co.jp/service/kids/'),
+    'https://example.co.jp/service/contact/');
+  assert.equal(contact('<a href="./contact/">お問い合わせ</a>','https://example.co.jp/service.html'),
+    'https://example.co.jp/contact/');
+});
+test('company label discovers opaque same-host paths but ignores unrelated assets',()=>{
+  assert.equal(context.mateV4CompanyLink_(
+    '<link href="/company.css"><a href="page/12">会社概要</a>','https://www.example.co.jp'),
+    'https://www.example.co.jp/page/12');
+  assert.equal(contact('<link href="/business.css"><a href="/contact/">お問い合わせ</a>','https://example.co.jp/'),
+    'https://example.co.jp/contact/');
+});
+test('relative resolver rejects external hosts, unsafe schemes and credentials',()=>{
+  for(const href of ['//other.co.jp/contact','https://other.co.jp/contact','https://example.co.jp@other.co.jp/contact','javascript:alert(1)','mailto:info@other.co.jp','#contact','?contact=1','/bad\\path']){
+    assert.equal(context.mateV4AuditLinkUrl_(href,'https://example.co.jp/'),'');
+  }
+});
