@@ -169,10 +169,10 @@ PLAY,掛川ステンドグラス美術館,https://k-kousya.or.jp/stainedglass/,�
 SPARK,明光義塾掛川駅前教室,https://www.meikogijuku.jp/school/shizuoka/kakegawa-shi/S2135/,浜松 20/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 SPARK,東進衛星予備校 掛川駅南口校,https://www.toshin.com/es/map/2251.html,浜松 20/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 SPARK,掛川日本語学校,https://kakegawa-nihongo-gakkou.com/,浜松 20/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
-PLAY,資生堂企業資料館,https://corp.shiseido.com/corporate-museum/jp,浜松 20/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
-SPARK,兵藤楽器店 掛川店／【ヤマハ音楽教室】掛川ミュージックセンター,https://hyoudo.co.jp/,浜松 20/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
-SPARK,掛川話し方スクール,https://bekoken.com/,浜松 20/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
-PLAY,加茂花菖蒲園,https://kamoltd.co.jp/,浜松 20/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+PLAY,資生堂企業資料館,https://corp.shiseido.com/corporate-museum/jp,浜松 20/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,2026-12-12
+SPARK,兵藤楽器店 掛川店／【ヤマハ音楽教室】掛川ミュージックセンター,https://hyoudo.co.jp/,浜松 20/25,,https://hyoudo.co.jp/contact/,https://docs.overturemaps.org/guides/places/,UNVERIFIED,2026-12-12,false,2026-12-12
+SPARK,掛川話し方スクール,https://bekoken.com/,浜松 20/25,,https://bekoken.com/otoiawase/,https://docs.overturemaps.org/guides/places/,UNVERIFIED,2026-12-12,false,2026-12-12
+PLAY,加茂花菖蒲園,https://kamoltd.co.jp/,浜松 20/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,2026-12-12
 PLAY,Botanical Garden Ozman（オズマン）,https://camp-fire.jp/projects/view/663065,浜松 20/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 PLAY,森町 歴史民俗資料館,https://www.town.morimachi.shizuoka.jp/gyosei/kanko_bunka/bunka/1160.html,浜松 20/25,,https://www.town.morimachi.shizuoka.jp/gyosei/otoiawase/index.html,https://docs.overturemaps.org/guides/places/,UNVERIFIED,2026-11-23,false,
 SPARK,有葵バレエアカデミー,https://yuki-ballet-academy.studio.site/,浜松 25/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
@@ -460,3 +460,5 @@ SPARK,個別指導Wam 伊川谷校,https://www.k-wam.jp/school/hyogo/kobe-city/i
 SPARK,京都スタディルームレオロボット教室亀岡店,https://www.robot-classroom.net/,京都 11/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 SPARK,ドルチェー音楽教室千代川教室,https://dolcemusicclass.wixsite.com/website,京都 11/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 SPARK,ディナモ亀岡体操クラブ,https://www.birifusports.com/,京都 11/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+PLAY,田中嘉三記念館,https://tanakakazo-muse.jp/,水戸 11/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+PLAY,茨城県陶芸美術館,https://www.tougei.museum.ibk.ed.jp/,水戸 11/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
