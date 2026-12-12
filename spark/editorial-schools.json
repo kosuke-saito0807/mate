@@ -1906,5 +1906,53 @@
     "reviewedAt": "2026-11-20",
     "editorial": true,
     "approved": false
+  },
+  {
+    "id": "editorial-tokyo-dolphin",
+    "name": "東京ドルフィンクラブ",
+    "region": "東京都",
+    "category": "スポーツ",
+    "description": "東京都江戸川区・練馬区のスイミングスクール。ベビー・幼児・学童向けの水泳コースを案内しています。校舎ごとの対象月齢・時間割・体験条件は公式情報でご確認ください。",
+    "url": "https://tokyo-dolphin.jp/",
+    "source": "https://tokyo-dolphin.jp/course/kids/",
+    "reviewedAt": "2026-12-12",
+    "editorial": true,
+    "approved": false
+  },
+  {
+    "id": "editorial-swin-inaho-niiza",
+    "name": "スウィン新座スイミングスクール（イナホスポーツ）",
+    "region": "埼玉県",
+    "category": "スポーツ",
+    "description": "埼玉県新座市のスイミングスクール。子ども向け水泳指導や体験会を案内しています。対象年齢・受付状況・費用は公式サイトでご確認ください。",
+    "url": "https://www.inaho-sports.co.jp/school/niiza/",
+    "source": "https://www.inaho-sports.co.jp/school/niiza/",
+    "reviewedAt": "2026-12-12",
+    "editorial": true,
+    "approved": false
+  },
+  {
+    "id": "editorial-swin-daikyo",
+    "name": "スウィン大教スイミングスクール",
+    "region": "埼玉県",
+    "category": "スポーツ",
+    "description": "埼玉県内で子ども向け水泳教室を運営するスクール。キッズ・ジュニアの体験申込を公式サイトで案内しています。校舎・受講条件・料金は公式情報でご確認ください。",
+    "url": "https://www.daikyo-ss.co.jp/lp/saitama/",
+    "source": "https://www.daikyo-ss.co.jp/lp/saitama/",
+    "reviewedAt": "2026-12-12",
+    "editorial": true,
+    "approved": false
+  },
+  {
+    "id": "editorial-swin-omiya",
+    "name": "スウィン大宮スイミングスクール",
+    "region": "埼玉県",
+    "category": "スポーツ",
+    "description": "さいたま市のスイミングスクール。子どもの泳力に合わせた指導コースや泳力検定の案内を掲載しています。対象年齢・開講時間・料金は各校の公式情報でご確認ください。",
+    "url": "https://www.omiya-swimming.co.jp/",
+    "source": "https://www.omiya-swimming.co.jp/honko/course/",
+    "reviewedAt": "2026-12-12",
+    "editorial": true,
+    "approved": false
   }
 ]
