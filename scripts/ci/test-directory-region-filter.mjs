@@ -25,14 +25,15 @@ function page(service='CARE',search='?region=%E6%9D%B1%E4%BA%AC%E9%83%BD') {
     appendChild(opt){this.options.push(opt)},
     addEventListener(type,cb){this.listeners[type]=cb}
   };
-  const input={value:'',listeners:{},addEventListener(type,cb){this.listeners[type]=cb}};
+  const input={value:'',focused:false,listeners:{},focus(){this.focused=true},addEventListener(type,cb){this.listeners[type]=cb}};
+  const reset={hidden:true,disabled:true,listeners:{},addEventListener(type,cb){this.listeners[type]=cb}};
   const output={textContent:''};
   const empty={hidden:false};
   const opts={document:{
     getElementById(id){return ({
       'directory-region':select,filter:service==='CARE'?input:null,
       'directory-filter':service==='SPARK'?input:null,
-      'directory-filter-result':output,empty,
+      'directory-filter-result':output,empty,'directory-reset':reset,
     })[id]??null},
     querySelectorAll(selector){
       if(selector==='.provider[data-region]')return items;
@@ -47,7 +48,7 @@ function page(service='CARE',search='?region=%E6%9D%B1%E4%BA%AC%E9%83%BD') {
     history:{replaceState(_a,_b,url){opts.window.location.href=url}}
   },URL};
   vm.runInNewContext(file,vm.createContext(opts),{timeout:1800});
-  return{items,select,input,output,empty,section,otherSection,window:opts.window};
+  return{items,select,input,output,empty,reset,section,otherSection,window:opts.window};
 }
 function displayed(x){return x.items.map((c,i)=>!c.hidden?i:-1).filter(i=>i>=0)}
 test('CARE: Tokyo guide deep link filters by listed prefecture without assuming nationwide coverage',()=>{
@@ -87,4 +88,23 @@ test('Resetting dropdown preserves text filter and removes only region URL param
   assert.deepEqual(displayed(x),[2]);
   assert.match(x.window.location.href,/utm_source=organic/);
   assert.ok(!x.window.location.href.includes('region='));
+});
+
+test('Both directories recover from no results in one click without retaining search text',()=>{
+  for(const service of ['CARE','SPARK']){
+    const x=page(service,'?region=%E6%9D%B1%E4%BA%AC%E9%83%BD&utm_source=organic');
+    assert.equal(x.reset.hidden,false);
+    x.input.value='見つからない'; x.input.listeners.input();
+    assert.equal(x.empty.hidden,false);
+    assert.equal(x.reset.disabled,false);
+    x.reset.listeners.click();
+    assert.deepEqual(displayed(x),[0,1,2,3]);
+    assert.equal(x.empty.hidden,true);
+    assert.equal(x.reset.disabled,true);
+    assert.equal(x.input.focused,true);
+    assert.equal(x.select.value,'');
+    assert.equal(x.input.value,'');
+    assert.ok(x.window.location.href.includes('utm_source=organic'));
+    assert.ok(!x.window.location.href.includes('region='));
+  }
 });
