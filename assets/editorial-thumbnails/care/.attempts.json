@@ -1,7 +1,7 @@
 {
   "editorial-cocoru-kumamoto": {
-    "at": 1797082982,
-    "reason": "Empty screenshot"
+    "at": 1797227062,
+    "reason": "Page.goto: net::ERR_ADDRESS_UNREACHABLE at https://cocoru-hoiku.com/service/\nCall log:\n  - navigating to \"https://cocoru-hoiku.com/serv"
   },
   "editorial-kidsline": {
     "at": 1796816388,
