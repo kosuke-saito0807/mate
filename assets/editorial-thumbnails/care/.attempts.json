@@ -12,7 +12,7 @@
     "reason": "HTTP 403"
   },
   "editorial-parmo-sapporo": {
-    "at": 1797168920,
-    "reason": "Empty screenshot"
+    "at": 1797300301,
+    "reason": "Page.goto: Timeout 14500ms exceeded.\nCall log:\n  - navigating to \"https://halfstep-llc.com/\", waiting until \"commit\"\n"
   }
 }
