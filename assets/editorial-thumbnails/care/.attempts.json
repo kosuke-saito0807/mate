@@ -4,15 +4,15 @@
     "reason": "Page.goto: Timeout 14500ms exceeded.\nCall log:\n  - navigating to \"https://cocoru-hoiku.com/service/\", waiting until \"commit\"\n"
   },
   "editorial-kidsline": {
-    "at": 1796816388,
+    "at": 1797421701,
     "reason": "HTTP 403"
   },
   "editorial-kidsna": {
-    "at": 1796816388,
+    "at": 1797421701,
     "reason": "HTTP 403"
   },
   "editorial-parmo-sapporo": {
-    "at": 1797300301,
+    "at": 1797421701,
     "reason": "Page.goto: Timeout 14500ms exceeded.\nCall log:\n  - navigating to \"https://halfstep-llc.com/\", waiting until \"commit\"\n"
   }
 }
