@@ -117,3 +117,40 @@ test('idle audit reserves at most one slot per hour, rotates service, and never 
     assert.ok(!/GmailApp|MailApp|mateV4SendOutreach/.test(source));
   }finally{context.mateV4AuditOfficialContacts=original;}
 });
+
+test('final NDRs are quarantined and excluded from successful outreach KPI, not ordinary opt-outs',()=>{
+  const previous={};
+  const book={};
+  const logs=[
+    {'候補キー':'a','送信処理日時':'2026-12-16 13:47:40','サービス':'SPARK','宛先メール':'info@bad.example.jp','状態':'送信済','件名':'無料掲載'},
+    {'候補キー':'b','送信処理日時':'2026-12-16 14:00:00','サービス':'CARE','宛先メール':'info@good.example.jp','状態':'送信済','件名':'無料掲載'},
+    {'候補キー':'b','送信処理日時':'2026-12-16 14:00:01','サービス':'CARE','宛先メール':'info@good.example.jp','状態':'送信済','件名':'無料掲載'},
+    {'候補キー':'c','送信処理日時':'2026-12-16 15:00:00','サービス':'PLAY','宛先メール':'info@failed.example.jp','状態':'送信済','件名':'無料掲載'},
+    {'候補キー':'d','送信処理日時':'2026-12-16 15:00:00','サービス':'PLAY','宛先メール':'info@delayed.example.jp','状態':'送信済','件名':'無料掲載'},
+    {'候補キー':'e','送信処理日時':'2026-12-16 15:00:00','サービス':'PLAY','宛先メール':'info@test.example.jp','状態':'送信済','件名':'E2Eテスト'}
+  ];
+  const holds=[{'メール':'info@good.example.jp','理由':'受信者からの配信停止希望'}];
+  const make=(subject,body,id)=>({getSubject:()=>subject,getPlainBody:()=>body,getId:()=>id});
+  const msgs=[
+    make('Undeliverable: 無料掲載',"Your message to info@bad.example.jp couldn't be delivered. Unknown To address. Status code 554 5.4.14",'ndr1'),
+    make('Delivery Status Notification (Failure)','メールの配信エラー\ninfo@failed.example.jp\nDNS Error: SERVFAIL','ndr2'),
+    make('Delivery Status Notification (Delay)','配信未完了\ninfo@delayed.example.jp\nrecipient address rejected','delay')
+  ];
+  const patch={
+    mateV4Book_:()=>book,mateV4Tab_:(_b,n)=>n,
+    mateV4Rows_:n=>n==='営業送信ログV4'?logs:n==='配信停止V1'?holds:[],
+    mateV4Jst_:()=> '2026-12-16 17:30:00',
+    mateV4Append_:(_s,r)=>holds.push({'メール':r[0],'理由':r[2]}),
+    GmailApp:{search:q=>{assert.ok(q.includes('subject:Undeliverable'));return [{getMessages:()=>msgs}];}}
+  };
+  for(const k of Object.keys(patch)){previous[k]=context[k];context[k]=patch[k];}
+  try{
+    assert.equal(context.mateV4HardBounceQuarantine().quarantined,2);
+    assert.equal(context.mateV4HardBounceQuarantine().quarantined,0);
+    const a=context.mateV4ExternalListingFunnel_().summary;
+    assert.equal(a.SPARK.sent,0);
+    assert.equal(a.CARE.sent,1);
+    assert.equal(a.PLAY.sent,1);
+    assert.equal(a.PLAY.sentToday,1);
+  }finally{for(const k of Object.keys(patch))context[k]=previous[k];}
+});

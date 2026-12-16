@@ -29,7 +29,7 @@ const MATE_V4=Object.freeze({
   sources:'収集元設定V1',leads:'営業候補_自動収集',
   sent:'営業送信ログV4',optouts:'配信停止V1',
   inquiries:'問い合わせ管理',referrals:'送客実績V1',
-  maxCSVBytes:600000,maxNewLeadsPerRun:200,version:'2026-12-12-idle-contact-audit'
+  maxCSVBytes:600000,maxNewLeadsPerRun:200,version:'2026-12-16-delivery-kpi'
 });
 function mateV4Book_(){
   if(String(Session.getEffectiveUser().getEmail()||'').toLowerCase()!==MATE_V4.account)
@@ -925,17 +925,25 @@ function mateV4HardBounceQuarantine(){
     .map(x=>mateV4Email_(x['宛先メール'])).filter(Boolean));
   const held=new Set(mateV4Rows_(opt).map(x=>mateV4Email_(x['メール'])).filter(Boolean));
   let inspected=0,quarantined=0;
-  for(const thread of GmailApp.search('in:inbox newer_than:30d (from:mailer-daemon@googlemail.com OR from:postmaster@google.com OR subject:"Delivery Status Notification")',0,80)){
+  for(const thread of GmailApp.search('in:inbox newer_than:30d (from:mailer-daemon@googlemail.com OR from:postmaster@google.com OR subject:"Delivery Status Notification" OR subject:Undeliverable)',0,80)){
     for(const msg of thread.getMessages()){
       if(inspected++>=120)break;
       const subject=String(msg.getSubject()||'');
       const body=String(msg.getPlainBody()||'').slice(0,12000);
       if(!/(?:Delivery Status Notification|Undeliverable|Mail Delivery|配信不能|配信エラー|配信できません)/i.test(subject))continue;
-      if(!/(?:5\.1\.1|5\.1\.0|550.{0,70}(?:user unknown|no such user|mailbox unavailable|recipient not found)|address not found|recipient address rejected)/i.test(body))continue;
+      // Delays are not final delivery failures. The Office 365 NDR can
+      // report 554 5.4.14 with an explicit unknown recipient diagnosis.
+      if(/(?:\bDelay\b|配信未完了)/i.test(subject)||/^\s*配信未完了/m.test(body))continue;
+      const permanent=/(?:5\.1\.1|5\.1\.0|550.{0,70}(?:user unknown|no such user|mailbox unavailable|recipient not found)|address not found|recipient address rejected)/i.test(body)||
+        (/Undeliverable/i.test(subject)&&/status code\s+554\s+5\.4\.14/i.test(body)&&/Unknown To address|wasn't found at/i.test(body))||
+        (/Delivery Status Notification\s*\(Failure\)/i.test(subject)&&/アドレス不明/.test(body)&&/配信されませんでした/.test(body));
+      const finalFailure=/Delivery Status Notification\s*\(Failure\)/i.test(subject)&&
+        /メールの配信エラー|メールのブロック|アドレス不明/.test(body);
+      if(!permanent&&!finalFailure)continue;
       const candidates=[...new Set((body.match(/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi)||[])
         .map(mateV4Email_).filter(x=>x&&known.has(x)&&!held.has(x)))];
       if(candidates.length!==1)continue;
-      mateV4Append_(opt,[candidates[0],mateV4Jst_(),'恒久的配送不能（Gmail不達通知）',String(msg.getId()).slice(0,180)]);
+      mateV4Append_(opt,[candidates[0],mateV4Jst_(),permanent?'恒久的配送不能（Gmail不達通知）':'最終配送失敗（Gmail不達通知・再送保留）',String(msg.getId()).slice(0,180)]);
       held.add(candidates[0]);quarantined++;
     }
     if(inspected>=120)break;
@@ -2152,11 +2160,22 @@ function mateV4ExternalListingFunnel_(){
     verifiedExternalApplications:0,verifiedExternalPublications:0
   }]));
   const seenApps=new Set(),seenPublic=new Set();
+  // Permanent or final failed delivery is not a successful outreach KPI.
+  // Ordinary unsubscribe after delivery does not erase a historical send.
+  const failedEmails=new Set(mateV4Rows_(mateV4Tab_(book,MATE_V4.optouts))
+    .filter(x=>/恒久的配送不能|最終配送失敗/.test(String(x['理由']||'')))
+    .map(x=>mateV4Email_(x['メール'])).filter(Boolean));
+  const countedKeys=new Set(),countedEmails=new Set();
   for(const x of leads)if(summary[x['サービス']]&&x['重複キー'])
     summary[x['サービス']].candidates++;
   for(const x of sent){
     const entry=summary[x['サービス']];
     if(!entry||!['送信済','返信あり','配信停止'].includes(x['状態']))continue;
+    const email=mateV4Email_(x['宛先メール']),key=String(x['候補キー']||'').trim();
+    if(!email||!key||failedEmails.has(email)||countedKeys.has(key)||countedEmails.has(email))continue;
+    if(email===mateV4Email_(MATE_V4.account)||email==='kosuke.saito0807@gmail.com'||
+       /テスト|ダミー|E2E|TEST_ONLY/i.test(String(x['件名']||'')+' '+key))continue;
+    countedKeys.add(key);countedEmails.add(email);
     entry.sent++;
     if(String(x['送信処理日時']||'').slice(0,10)===today)entry.sentToday++;
   }
