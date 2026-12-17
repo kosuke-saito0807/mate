@@ -1,7 +1,7 @@
 {
   "editorial-cocoru-kumamoto": {
-    "at": 1797377071,
-    "reason": "Page.goto: Timeout 14500ms exceeded.\nCall log:\n  - navigating to \"https://cocoru-hoiku.com/service/\", waiting until \"commit\"\n"
+    "at": 1797472166,
+    "reason": "Page.goto: net::ERR_CERT_COMMON_NAME_INVALID at https://cocoru-hoiku.com/service/\nCall log:\n  - navigating to \"https://cocoru-hoiku.com"
   },
   "editorial-kidsline": {
     "at": 1797421701,
