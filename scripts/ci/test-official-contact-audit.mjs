@@ -154,3 +154,36 @@ test('final NDRs are quarantined and excluded from successful outreach KPI, not 
     assert.equal(a.PLAY.sentToday,1);
   }finally{for(const k of Object.keys(patch))context[k]=previous[k];}
 });
+
+test('fast preflight transient is deferred without sending, repeated failure escalates once, post-send errors remain visible',()=>{
+  const old={}; const props={MATE_AUTO_SEND:'ON',MATE_AUTO_SEND_LEGAL_REVIEWED:'YES'};
+  const records=[];let sends=0,mode='transient';
+  const err=()=>Error("We're sorry, a server error occurred. Please wait a bit and try again.");
+  const patch={
+    LockService:{getScriptLock:()=>({tryLock:()=>true,releaseLock:()=>{}})},
+    PropertiesService:{getScriptProperties:()=>({getProperty:k=>props[k]||null,setProperty:(k,v)=>{props[k]=v},deleteProperty:k=>delete props[k]})},
+    mateV4Jst_:()=> '2026-12-17 14:59:00',
+    mateV4Book_:()=>({getSheetByName:()=>({getLastRow:()=>5,getRange:()=>({setValues:x=>records.push(x[0])})})}),
+    diagnoseMateV4Backlog:()=>({counts:{CARE:{validWithoutGmailHistoryCheck:1},SPARK:{},PLAY:{}}}),
+    mateV4OptoutInbox:()=>{if(mode==='transient')throw err();return 0},
+    mateV4HardBounceQuarantine:()=>0,mateV4ReconcileSentReservations:()=>0,
+    mateV4SendOutreach:()=>{sends++;if(mode==='send-error')throw err();return 1},
+    mateV4CaptureListingIntent_:()=>{throw Error('hourly-only optional step called')},
+    mateV4AcknowledgeListingInterests_:()=>{throw Error('hourly-only optional step called')}
+  };
+  for(const k of Object.keys(patch)){old[k]=context[k];context[k]=patch[k]}
+  try{
+    assert.equal(context.mateV4FastOutreachCycle().sent,0);
+    assert.equal(records.at(-1)[0],'PREFLIGHT_DEFERRED_NO_SEND');
+    assert.equal(context.mateV4FastOutreachCycle().sent,0);
+    assert.throws(()=>context.mateV4FastOutreachCycle(),/server error/);
+    assert.equal(records.at(-1)[0],'PREFLIGHT_PERSISTENT_FAILURE_NO_SEND');
+    assert.equal(context.mateV4FastOutreachCycle().sent,0);
+    assert.equal(sends,0);
+    mode='ok';assert.equal(context.mateV4FastOutreachCycle().sent,1);
+    assert.equal(props.MATE_FAST_PREFLIGHT_TRANSIENT_STREAK,undefined);
+    mode='send-error';assert.throws(()=>context.mateV4FastOutreachCycle(),/server error/);
+    assert.match(records.at(-1)[0],/^CYCLE_FAILED/);
+    assert.equal(sends,2);
+  }finally{for(const k of Object.keys(patch))context[k]=old[k]}
+});

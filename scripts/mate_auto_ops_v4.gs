@@ -29,7 +29,7 @@ const MATE_V4=Object.freeze({
   sources:'収集元設定V1',leads:'営業候補_自動収集',
   sent:'営業送信ログV4',optouts:'配信停止V1',
   inquiries:'問い合わせ管理',referrals:'送客実績V1',
-  maxCSVBytes:600000,maxNewLeadsPerRun:200,version:'2026-12-16-delivery-kpi'
+  maxCSVBytes:600000,maxNewLeadsPerRun:200,version:'2026-12-17-fast-precheck-recovery'
 });
 function mateV4Book_(){
   if(String(Session.getEffectiveUser().getEmail()||'').toLowerCase()!==MATE_V4.account)
@@ -2682,7 +2682,8 @@ function mateV4TryIdleContactAudit_(p,stamp){
 function mateV4FastOutreachCycle(){
   const lock=LockService.getScriptLock();
   if(!lock.tryLock(1000))return 'SKIP_LOCK';
-  let monitor=null,monitorRow=0,status='STARTED',sent=0,detail='';
+  let monitor=null,monitorRow=0,status='STARTED',sent=0,detail='',sendStage=false;
+  const preflightDeadline=Date.now()+120000;
   try{
     // Store one timestamped record per actual trigger execution, separate
     // from the hourly heartbeat. This verifies the 15-minute cadence.
@@ -2731,18 +2732,27 @@ function mateV4FastOutreachCycle(){
       detail+=';IDLE_CONTACT_AUDIT='+idleAudit;
       return {mode:'FAST_15_MIN',sent:0,reason:detail};
     }
+    // The hourly runner already captures and acknowledges listing replies.
+    // Keep the fast cycle focused on suppression, reconciliation and sending.
+    // Stop between mandatory checks if the remaining time is too short.
+    const budget=()=>{if(Date.now()>=preflightDeadline)throw Error('FAST_PREFLIGHT_BUDGET_EXHAUSTED');};
+    budget();
     const optouts=mateV4OptoutInbox();
+    budget();
     const bounces=mateV4HardBounceQuarantine();
+    budget();
     const reconciled=mateV4ReconcileSentReservations();
-    const interested=mateV4CaptureListingIntent_();
-    const acknowledged=mateV4AcknowledgeListingInterests_();
+    budget();
+    p.deleteProperty('MATE_FAST_PREFLIGHT_TRANSIENT_STREAK');
     // Do not send if a suppression/reconciliation call throws.
+    // Never treat exceptions after entering the sender as a safe no-send.
+    sendStage=true;
     const resultSends=mateV4SendOutreach();
     sent=Number(resultSends)||0;
     if(!sent)try{detail=mateV4FastZeroSendReason_()}
       catch(err){detail='ZERO_SEND_REASON_UNAVAILABLE '+String(err).slice(0,90)}
     status='CYCLE_COMPLETED';
-    const result={mode:'FAST_15_MIN',optouts,bounces,reconciled,interested,acknowledged,sent};
+    const result={mode:'FAST_15_MIN',optouts,bounces,reconciled,sent};
     console.log(JSON.stringify(result));
     return result;
   }catch(e){
@@ -2755,12 +2765,32 @@ function mateV4FastOutreachCycle(){
       detail='GMAIL_SERVICE_DAILY_QUOTA_COOLDOWN_NO_SEND';
       return {mode:'FAST_15_MIN',sent:0,reason:detail};
     }
+    // Known pre-send transient failures defer the attempt, rather than
+    // generating an exception email every 15 minutes. Preserve the explicit
+    // failure state and escalate the third consecutive transient once per day.
+    if(!sendStage&&/FAST_PREFLIGHT_BUDGET_EXHAUSTED|a server error occurred\. Please wait a bit and try again/i.test(message)){
+      const props=PropertiesService.getScriptProperties();
+      const key='MATE_FAST_PREFLIGHT_TRANSIENT_STREAK';
+      const count=Math.max(0,Number(props.getProperty(key))||0)+1;
+      props.setProperty(key,String(count));
+      status='PREFLIGHT_DEFERRED_NO_SEND';
+      detail='SAFETY_CHECK_INCOMPLETE; STREAK='+count+'; '+message.slice(0,100);
+      const alertKey='MATE_FAST_PREFLIGHT_TRANSIENT_ALERT_JST';
+      const today=mateV4Jst_().slice(0,10);
+      if(count>=3&&props.getProperty(alertKey)!==today){
+        props.setProperty(alertKey,today);
+        status='PREFLIGHT_PERSISTENT_FAILURE_NO_SEND';
+        throw e;
+      }
+      console.log(detail);
+      return {mode:'FAST_15_MIN',sent:0,reason:detail};
+    }
     status='CYCLE_FAILED '+message.slice(0,120);
     throw e;
   }finally{
     if(monitor&&monitorRow)try{
       monitor.getRange(monitorRow,3,1,3).setValues([
-        [status,sent,status==='CYCLE_COMPLETED'?(detail||'送信抑止・重複確認済み'):'再送禁止・ログを照合']]);
+        [status,sent,status==='CYCLE_COMPLETED'?(detail||'送信抑止・重複確認済み'):(detail||'再送禁止・ログを照合')]]);
     }catch(e){console.log('FAST_TELEMETRY_FINISH_FAILED '+String(e).slice(0,140))}
     lock.releaseLock();
   }
