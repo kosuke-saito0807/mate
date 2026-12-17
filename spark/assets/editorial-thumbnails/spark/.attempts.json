@@ -12,11 +12,11 @@
     "reason": "Page.goto: Timeout 14500ms exceeded.\nCall log:\n  - navigating to \"https://www.miratobi.co-site.jp/\", waiting until \"commit\"\n"
   },
   "editorial-biima-sports": {
-    "at": 1796872678,
+    "at": 1797501715,
     "reason": "HTTP 403"
   },
   "editorial-cloudt": {
-    "at": 1796872678,
+    "at": 1797501715,
     "reason": "HTTP 403"
   },
   "editorial-fuji-sports": {
@@ -24,7 +24,7 @@
     "reason": "Page.goto: Timeout 14500ms exceeded.\nCall log:\n  - navigating to \"https://fujisportsclub.com/\", waiting until \"commit\"\n"
   },
   "editorial-itoman-junior": {
-    "at": 1796872678,
+    "at": 1797501715,
     "reason": "HTTP 403"
   },
   "editorial-kidsmirai-iizuka": {
@@ -48,7 +48,7 @@
     "reason": "HTTP 403"
   },
   "editorial-star-programming": {
-    "at": 1796872678,
+    "at": 1797501715,
     "reason": "HTTP 403"
   },
   "editorial-taijiku": {
