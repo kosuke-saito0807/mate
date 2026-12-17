@@ -2790,7 +2790,7 @@ function mateV4FastOutreachCycle(){
   }finally{
     if(monitor&&monitorRow)try{
       monitor.getRange(monitorRow,3,1,3).setValues([
-        [status,sent,detail||(status==='CYCLE_COMPLETED'?'送信抑止・重複確認済み':'再送禁止・ログを照合')]]);
+        [status,sent,status==='CYCLE_COMPLETED'?(detail||'送信抑止・重複確認済み'):(detail||'再送禁止・ログを照合')]]);
     }catch(e){console.log('FAST_TELEMETRY_FINISH_FAILED '+String(e).slice(0,140))}
     lock.releaseLock();
   }
