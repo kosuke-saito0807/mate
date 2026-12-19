@@ -8,12 +8,15 @@ class OwnerBrandSuppressionTests(unittest.TestCase):
     def test_suppression_is_enforced_in_all_outreach_paths(self):
         self.assertIn("function mateV4OwnerBlocked_(lead)",SRC)
         self.assertIn("コード",SRC)
+        # The retired entry point must reject all brands before reading any lead.
+        self.assertEqual(SRC.count("function mateV4PrepareReviewDrafts("), 1)
+        self.assertIn("function mateV4PrepareReviewDrafts(){return 'OFF';}", SRC)
+        self.assertNotIn("GmailApp.createDraft(", SRC)
         for start in [
             "function mateV4BalancedQueue_",
             "function mateV4SeedExistingCRM",
             "function mateV4SeedSectorDirectories",
             "function mateV4AuditOfficialContacts",
-            "function mateV4PrepareReviewDrafts",
             "function mateV4SendOutreach",
             "function previewMateOutreachReadinessV4"
         ]:
