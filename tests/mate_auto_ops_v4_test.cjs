@@ -173,7 +173,7 @@ assert.equal(referrals[1][5],'取次実施');
 assert.equal(run("mateV4SyncReferralLedger()"),0,'idempotent referral import');
 assert.equal(referrals.length,2);
 assert.equal(inquiries.length,3,'source inquiry rows stay intact');
-// Internal review drafting is automatic but NEVER addresses an unverified prospect.
+// Routine drafts stay disabled even with legacy opt-ins.
 delete settings.MATE_OWNER_REVIEW_DRAFTS_OPT_IN;
 delete settings.MATE_REVIEW_DRAFTS;
 assert.equal(run("mateV4PrepareReviewDrafts()"),'OFF','owner draft is off by default');
@@ -186,16 +186,12 @@ settings.MATE_REVIEW_DRAFTS='OFF';
 assert.equal(run("mateV4PrepareReviewDrafts()"),'OFF','explicit OFF overrides opt-in');
 assert.equal(reviewDrafts.length,0);
 delete settings.MATE_REVIEW_DRAFTS;
-assert.equal(run("mateV4PrepareReviewDrafts()"),1);
-assert.equal(reviewDrafts.length,1);
-assert.equal(reviewDrafts[0].to,'kosodatemate@gmail.com');
-assert.match(reviewDrafts[0].subject,/社内確認専用・送信禁止/);
-assert.equal(review.length,2,'one internal review state reserved');
-assert.equal(review[1][4],'社内確認用ドラフト');
-assert.equal(run("mateV4PrepareReviewDrafts()"),0,'never duplicate a review draft');
+settings.MATE_REVIEW_DRAFTS='ON';
+assert.equal(run("mateV4PrepareReviewDrafts()"),'OFF');
+assert.equal(reviewDrafts.length,0);
+assert.equal(review.length,1,'no review reservations');
 delete settings.MATE_OWNER_REVIEW_DRAFTS_OPT_IN;
-assert.equal(run("mateV4PrepareReviewDrafts()"),'OFF','revocation stops review drafts');
-assert.equal(reviewDrafts.length,1);
+delete settings.MATE_REVIEW_DRAFTS;
 
 // A reply to an actually sent campaign is attributed without auto-answering.
 leads[1][13]='営業可能候補';
@@ -404,13 +400,15 @@ settings.MATE_GROWTH_DIGEST='OFF';
 assert.equal(run('mateV4DailyGrowthDigest()'),'OFF','explicit OFF overrides opt-in');
 assert.equal(internalDigest,0);
 delete settings.MATE_GROWTH_DIGEST;
-assert.equal(run('mateV4DailyGrowthDigest()').day,'2026-10-31');
-assert.equal(internalDigest,1,'one operator-only digest');
-assert.equal(run('mateV4DailyGrowthDigest()'),'ALREADY_DONE','no repeated operator digest');
-assert.equal(internalDigest,1);
+settings.MATE_GROWTH_DIGEST='ON';
+assert.equal(run('mateV4DailyGrowthDigest()'),'OFF','even stale opt-in must stay silent');
+assert.equal(internalDigest,0);
+const removedHandlers=[];
+context.ScriptApp={getProjectTriggers:()=>['mateV4DailyGrowthDigest','mateAutoOpsV4Cycle','mateV4FastOutreachCycle','intake'].map(name=>({getHandlerFunction:()=>name})),deleteTrigger:t=>removedHandlers.push(t.getHandlerFunction()),newTrigger:()=>assert.fail('must not reinstall digest')};
+run('installMateV4DailyDigest()');
+assert.deepEqual(removedHandlers,['mateV4DailyGrowthDigest']);
 delete settings.MATE_OWNER_ROUTINE_DIGEST_OPT_IN;
-assert.equal(run('mateV4DailyGrowthDigest()'),'OFF','revoked opt-in stops even previously enabled digest');
-assert.equal(internalDigest,1);
+delete settings.MATE_GROWTH_DIGEST;
 // Reject falsely extracted asset names before any prospect can enter the send queue.
 assert.equal(run("mateV4Email_('mail@2x.png')"),'','image filename must not be a mailbox');
 assert.equal(run("mateV4RoleEmail_('mail@2x.png')"),'','asset cannot be a public role inbox');
@@ -422,4 +420,4 @@ settings.MATE_AUTO_SEND='OFF';
 assert.throws(()=>run('enableMatePerService30V4()'),/既存の送信・法務・主体確認/,'90/day configuration must fail closed without verified prerequisites');
 settings.MATE_AUTO_SEND=autoBefore90;
 assert.equal(mails,0,'no external outreach ever sent by growth tests');
-console.log('PASS: service ranking, fair cycling, historic Gmail dedupe, safe sector import, owner-only digest');
+console.log('PASS: service ranking, fair cycling, historic Gmail dedupe, safe sector import, owner notifications off');

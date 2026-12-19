@@ -117,27 +117,14 @@ class OutreachNoBccTests(unittest.TestCase):
                           "manualHistory.has(email)", "MailApp.getRemainingDailyQuota()"):
             self.assertIn(safeguard, send)
 
-    def test_owner_routine_digest_requires_new_explicit_opt_in_before_any_work(self):
-        digest = SRC.split("function mateV4DailyGrowthDigest(){",1)[1].split("function installMateV4DailyDigest(){",1)[0]
-        gate = "props.getProperty('MATE_OWNER_ROUTINE_DIGEST_OPT_IN')!=='YES')return 'OFF';"
-        self.assertIn(gate,digest)
-        self.assertLess(digest.index(gate),digest.index("mateV4Book_()"))
-        self.assertLess(digest.index(gate),digest.index("MailApp.sendEmail("))
-        self.assertIn("props.getProperty('MATE_GROWTH_DIGEST')==='OFF'",digest)
+    def test_retired_owner_handlers_cannot_send_or_create_drafts(self):
+        for handler in ('mateV4DailyGrowthDigest', 'mateV4PrepareReviewDrafts'):
+            self.assertIn("function " + handler + "(){return 'OFF';}", SRC)
         installer = SRC.split("function installMateV4DailyDigest(){",1)[1].split("function checkMateAutoOpsV4(){",1)[0]
-        self.assertLess(installer.index("ScriptApp.deleteTrigger(trigger)"),installer.index("MATE_OWNER_ROUTINE_DIGEST_OPT_IN"))
-        self.assertLess(installer.index("MATE_OWNER_ROUTINE_DIGEST_OPT_IN"),installer.index("ScriptApp.newTrigger('mateV4DailyGrowthDigest')"))
-        self.assertNotIn("setProperty('MATE_OWNER_ROUTINE_DIGEST_OPT_IN'",SRC)
-
-    def test_routine_owner_review_draft_requires_fresh_opt_in(self):
-        section=SRC.split("function mateV4PrepareReviewDrafts(){",1)[1].split("function mateV4TrackReplies(){",1)[0]
-        gate="props.getProperty('MATE_OWNER_REVIEW_DRAFTS_OPT_IN')!=='YES')return 'OFF';"
-        self.assertIn(gate,section)
-        self.assertLess(section.index(gate),section.index("mateV4Book_()"))
-        self.assertLess(section.index(gate),section.index("GmailApp.createDraft("))
-        self.assertIn("props.getProperty('MATE_REVIEW_DRAFTS')==='OFF'",section)
-        self.assertNotIn("setProperty('MATE_OWNER_REVIEW_DRAFTS_OPT_IN'",SRC)
-        self.assertNotIn("GmailApp.sendEmail(",section)
+        self.assertIn("if(trigger.getHandlerFunction()==='mateV4DailyGrowthDigest')ScriptApp.deleteTrigger(trigger)", installer)
+        self.assertNotIn("ScriptApp.newTrigger", installer)
+        self.assertNotIn("GmailApp.createDraft(", SRC)
+        self.assertNotIn("MailApp.sendEmail({to:MATE_V4.account", SRC)
 
     def test_idle_contact_audit_uses_existing_trigger_with_bounded_no_send_work(self):
         helper=SRC.split("function mateV4TryIdleContactAudit_(p,stamp){",1)[1].split("function mateV4FastOutreachCycle(){",1)[0]
