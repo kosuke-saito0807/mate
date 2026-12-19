@@ -5,12 +5,13 @@ vm.createContext(ctx);vm.runInContext(source,ctx);
 function row(n){return Array(n).fill("")}
 const aid="MATE-WEB-test",sid="mate_spark_test";
 const application=row(30);Object.assign(application,{0:aid,2:"SPARK",3:"Example School",20:"2026-11-10",21:"同意済み",24:"承認",25:"確認済み",26:"運営審査者",27:sid});
-const approval=row(17);Object.assign(approval,{1:aid,2:"SPARK",3:"Example School",5:"公式サイト検証",6:"OWNER_CONFIRMATION:2026-11-10",7:"2026-11-10",8:"運営審査者",9:"確認済み",10:sid,12:"公開確認済み",13:"https://spark.kosodatemate.jp/#listing-mate_spark_test",14:"未送信"});
+const approval=row(17);Object.assign(approval,{1:aid,2:"SPARK",3:"Example School",5:"公式サイト検証",6:"OWNER_CONFIRMATION:2026-11-10",7:"2026-11-10",8:"運営審査者",9:"確認済み",10:sid,11:"掲載承認",12:"公開確認済み",13:"https://spark.kosodatemate.jp/#listing-mate_spark_test",14:"未送信"});
 const contract=row(14);Object.assign(contract,{0:"MATE-FREE-test",1:"SPARK",2:sid,3:"Example School",7:"2026-11-01",8:"2027-11-01",9:"担当",10:"2026-11-10",11:"2026-11-04-v1",12:"APPLICATION:proof",13:"有効"});
 const contact=row(7);Object.assign(contact,{0:aid,4:"approved-owner@example.org"});
 const apps={values:[application]},contracts={values:[contract]},contacts={values:[contact]};
 function evaluate(){return ctx.matePubEvaluate_(apps,approval,contracts,contacts)}
 assert.equal(evaluate().publicId,sid);
+approval[11]="";assert.equal(evaluate(),"掲載承認なし");approval[11]="掲載承認";
 approval[14]="送信済み";assert.equal(evaluate(),"送信済みまたは送信証跡あり");approval[14]="未送信";
 approval[12]="審査中";assert.match(evaluate(),/公開確認/);approval[12]="公開確認済み";
 contract[13]="未契約";assert.equal(evaluate(),"有効契約なし");contract[13]="有効";
@@ -21,7 +22,8 @@ approval[13]="https://spark.kosodatemate.jp/#listing-mate_spark_test";assert.equ
 console.log("PASS: approval, contract, site-host, idempotence, contact gates");
 assert.equal(ctx.matePubExpectedLink_("SPARK",sid),"https://spark.kosodatemate.jp/#listing-"+sid);
 assert.equal(ctx.matePubExpectedLink_("CARE","mate_care_123456"),"https://care.kosodatemate.jp/#listing-mate_care_123456");
-assert.equal(ctx.matePubExpectedLink_("PLAY","mate_play_123456"),"https://play.kosodatemate.jp/");
+assert.equal(ctx.matePubExpectedLink_("PLAY","mate_play_123456"),"");
+assert.equal(ctx.matePubExpectedLink_("PLAY","mate_play_1234567890abcdef"),"https://play.kosodatemate.jp/schools/mate_play_1234567890abcdef");
 const validFeed=JSON.stringify([{id:sid,name:"Example School",approved:true}]);
 ctx.UrlFetchApp={fetch:(u,opts)=>({getResponseCode:()=>200,getContentText:()=>validFeed})};
 assert.equal(ctx.matePubLiveEvidence_(approval[13],approval[3],sid,"SPARK"),true);
@@ -59,3 +61,5 @@ console.log("PASS: reconciled actual publication without mail, idempotent on rep
 assert.equal(ctx.matePubReconcile_(true).updated,0);
 assert.equal(reviewed[12],"公開確認済み");
 console.log("PASS: validation-compatible status is exactly 公開確認済み");
+
+require("./mate_publication_links.test.cjs");
