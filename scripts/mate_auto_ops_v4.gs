@@ -4,8 +4,7 @@
  *
  * Install as an additional .gs file in the existing dedicated MATE Google Apps
  * Script project. Uses existing Sheets; does not alter form handlers or CMS.
- * Initial state: external outreach OFF. Internal review drafts are ON, max 3/day,
- * one per service, addressed only to the operator; no third-party email is sent.
+ * Initial state: external outreach OFF. Routine operator mail and drafts disabled.
  * Does NOT approve a listing or share family PII.
  * CSV input is limited to owner-approved, appropriately licensed HTTPS sources.
  *
@@ -29,7 +28,7 @@ const MATE_V4=Object.freeze({
   sources:'収集元設定V1',leads:'営業候補_自動収集',
   sent:'営業送信ログV4',optouts:'配信停止V1',
   inquiries:'問い合わせ管理',referrals:'送客実績V1',
-  maxCSVBytes:600000,maxNewLeadsPerRun:200,version:'2026-12-17-fast-precheck-recovery'
+  maxCSVBytes:600000,maxNewLeadsPerRun:200,version:'2026-12-19-owner-routine-off'
 });
 function mateV4Book_(){
   if(String(Session.getEffectiveUser().getEmail()||'').toLowerCase()!==MATE_V4.account)
@@ -1764,65 +1763,10 @@ function mateV4SendOutreach(){
 }
 
 /**
- * Create INTERNAL review drafts addressed ONLY to the MATE operator.
- * This is NOT an outreach draft to the prospect. Deliberately preserves
- * unverified leads in review, rather than inferring consent from public URLs.
- * Maximum three per JST day, one from each service.
+ * Create INTERNAL review drafts: retired. Preserve the callable entry point
+ * for installed schedules without reading leads or touching Gmail.
  */
-function mateV4PrepareReviewDrafts(){
-  const props=PropertiesService.getScriptProperties();
-  // Unverified candidates remain in the CRM for the automated audit. Do not
-  // generate routine owner-only Gmail drafts without a new explicit opt-in.
-  if(props.getProperty('MATE_REVIEW_DRAFTS')==='OFF'||
-     props.getProperty('MATE_OWNER_REVIEW_DRAFTS_OPT_IN')!=='YES')return 'OFF';
-  const b=mateV4Book_();
-  const dest=mateV4Tab_(b,'営業審査下書きV4');
-  const drafted=mateV4Rows_(dest),today=mateV4Jst_().slice(0,10);
-  const done=new Set(drafted.map(x=>x['候補キー']).filter(Boolean));
-  const todayCount=drafted.filter(x=>x['作成日時'].startsWith(today)).length;
-  if(todayCount>=3)return 0;
-  const leads=mateV4Rows_(mateV4Tab_(b,MATE_V4.leads));
-  const blocked=new Set(mateV4Rows_(mateV4Tab_(b,MATE_V4.optouts))
-    .map(x=>x['メール'].toLowerCase()).filter(Boolean));
-  let created=0;
-  for(const service of ['CARE','SPARK','PLAY']){
-    if(created+todayCount>=3)break;
-    const x=leads.find(v=>v['サービス']===service&&
-      v['状態']==='窓口確認待ち'&&v['営業拒否']!=='TRUE'&&
-      !mateV4OwnerBlocked_(v)&&
-      v['重複キー']&&!done.has(v['重複キー'])&&
-      mateV4Https_(v['公式URL'])&&
-      !blocked.has(mateV4Email_(v['業務用メール'])));
-    if(!x)continue;
-    const key=x['重複キー'],source=x['確認元URL']||x['公式URL'];
-    const subject='【社内確認専用・送信禁止】MATE '+service+' 掲載候補：'+x['事業者名'].slice(0,55);
-    const body='MATE運営者向けの営業前チェック（自動生成）\n\n'+
-      '事業者：'+x['事業者名']+'\nサービス：'+service+
-      '\n公式URL：'+x['公式URL']+'\n確認元URL：'+source+
-      '\n旧公開業務メール（再確認前）：'+(mateV4Email_(x['業務用メール'])||'未確認')+
-      '\n確認日（旧情報）：'+(x['根拠確認日時']||'未確認')+
-      '\n送信可否の根拠：未確認。公開メールの存在だけでは営業送信を許可しない。\n\n'+
-      '確認事項：公式窓口の用途／広告メールの拒否表示／現在の連絡先／送信根拠／掲載申請URL。\n'+
-      '確認が取れたら営業候補_自動収集の根拠・確認日・状態を人が更新する。\n'+
-      'この下書きはMATE運営者自身に宛てており、事業者への営業メールではありません。\n';
-    // Reserve before external Gmail draft creation to prevent duplicate drafts
-    // if creation succeeds but the following Sheet write fails.
-    const row=dest.getLastRow()+1;
-    mateV4Append_(dest,[key,mateV4Jst_(),service,x['事業者名'],
-      '作成処理中','',source,'内部確認用。営業メール未送信']);
-    done.add(key);
-    try{
-      const draft=GmailApp.createDraft(MATE_V4.account,subject,body);
-      dest.getRange(row,5).setValue('社内確認用ドラフト');
-      dest.getRange(row,6).setValue(String(draft.getId()).slice(0,180));
-      created++;
-    }catch(err){
-      dest.getRange(row,5).setValue('作成失敗・手動確認');
-      dest.getRange(row,8).setValue('自動再試行なし：'+String(err).slice(0,140));
-    }
-  }
-  return created;
-}
+function mateV4PrepareReviewDrafts(){return 'OFF';}
 /** Mark matching MATE campaign replies for human response; never auto-reply. */
 function mateV4TrackReplies(){
   const b=mateV4Book_(),sent=mateV4Tab_(b,MATE_V4.sent);
@@ -2830,99 +2774,16 @@ function installMateAutoOpsV4(){
   return 'MATE AutoOps V4: 1時間おきに収集・拒否記録・紹介台帳を確認。メールはScript PropertiesがそろうまでOFF。';
 }
 
-/** Owner-only aggregate morning report: no prospect identities or PII. */
-function mateV4DailyGrowthDigest(){
-  const props=PropertiesService.getScriptProperties();
-  // Routine owner email is disabled unless explicitly re-enabled after the
-  // 2026-12-12 owner request. Old/default settings do not constitute opt-in.
-  if(props.getProperty('MATE_GROWTH_DIGEST')==='OFF'||
-     props.getProperty('MATE_OWNER_ROUTINE_DIGEST_OPT_IN')!=='YES')return 'OFF';
-  const book=mateV4Book_();
-  const today=mateV4Jst_().slice(0,10),key='MATE_GROWTH_DIGEST_LAST';
-  const yesterday=Utilities.formatDate(new Date(Date.now()-86400000),
-    'Asia/Tokyo','yyyy-MM-dd');
-  if(props.getProperty(key)===today)return 'ALREADY_DONE';
-  const leads=mateV4Rows_(mateV4Tab_(book,MATE_V4.leads));
-  const nameOnly=mateV4Rows_(mateV4Tab_(book,'営業候補_公式URL未確認'));
-  const sent=mateV4Rows_(mateV4Tab_(book,MATE_V4.sent));
-  const application=mateV4Rows_(mateV4Tab_(book,'掲載セルフ申請'));
-  const count={CARE:0,SPARK:0,PLAY:0},approved={CARE:0,SPARK:0,PLAY:0},pending={CARE:0,SPARK:0,PLAY:0},mailMissing={CARE:0,SPARK:0,PLAY:0};
-  let auditedToday=0;
-  const newYesterday={CARE:0,SPARK:0,PLAY:0};
-  const verifiedYesterday={CARE:0,SPARK:0,PLAY:0};
-  for(const r of leads){
-    const service=r['サービス'];
-    if(!(service in count))continue;
-    count[service]++;
-    if(String(r['取得日時']||'').startsWith(yesterday))newYesterday[service]++;
-    if(String(r['最終確認結果']||'').startsWith('AUTO_AUDIT '+yesterday+' 公式事業者サイトで業務用メール掲載確認'))verifiedYesterday[service]++;
-    if(r['状態']==='窓口確認待ち')pending[service]++;
-    if(!mateV4RoleEmail_(r['業務用メール']))mailMissing[service]++;
-    if(String(r['最終確認結果']||'').startsWith('AUTO_AUDIT '+today))auditedToday++;
-  }
-  for(const r of application)if(r['サービス'] in approved &&
-    r['審査状態']==='承認')approved[r['サービス']]++;
-  const backlog=diagnoseMateV4Backlog();
-  const attribution=diagnoseMateOutreachApplicationsV4();
-  const sources=mateV4Rows_(mateV4Tab_(book,MATE_V4.sources));
-  const activeSources=Object.fromEntries(['CARE','SPARK','PLAY'].map(s=>[s,
-    sources.filter(x=>x['サービス']===s&&x['有効']==='TRUE'&&x['再利用許諾確認']==='確認済み').length]));
-  const rawCounts=Object.fromEntries(['CARE','SPARK','PLAY'].map(s=>[s,
-    nameOnly.filter(x=>x['サービス']===s).length]));
-  const rawYesterday=Object.fromEntries(['CARE','SPARK','PLAY'].map(s=>[s,
-    nameOnly.filter(x=>x['サービス']===s&&String(x['取得日時']||'').startsWith(yesterday)).length]));
-  const funnel=s=>backlog.counts[s];
-  const observed=svc=>attribution.byService[svc];
-  const messages=[
-    'MATE営業・掲載の日次サマリー '+today,'',
-    '候補件数（公式URLあり）：CARE '+count.CARE+' / SPARK '+count.SPARK+' / PLAY '+count.PLAY,
-    'URL未確認の名称候補（営業送信不可）：CARE '+rawCounts.CARE+' / SPARK '+rawCounts.SPARK+' / PLAY '+rawCounts.PLAY,
-    '前日追加のURL未確認候補：CARE '+rawYesterday.CARE+' / SPARK '+rawYesterday.SPARK+' / PLAY '+rawYesterday.PLAY,
-    '前日（'+yesterday+'）新規候補：CARE '+newYesterday.CARE+' / SPARK '+newYesterday.SPARK+' / PLAY '+newYesterday.PLAY,
-    '前日（'+yesterday+'）公式メール確認：CARE '+verifiedYesterday.CARE+' / SPARK '+verifiedYesterday.SPARK+' / PLAY '+verifiedYesterday.PLAY,
-    '自動CSV収集元：CARE '+activeSources.CARE+' / SPARK '+activeSources.SPARK+' / PLAY '+activeSources.PLAY,
-    '収集元の自動発見：'+(props.getProperty('MATE_SOURCE_CATALOG_DISCOVERY')==='OFF'?'OFF':'ON')+
-      ' / 最終カタログ確認：'+(props.getProperty('MATE_SOURCE_CATALOG_DISCOVERY_LAST')||'未実施'),
-    '窓口確認待ち：CARE '+pending.CARE+' / SPARK '+pending.SPARK+' / PLAY '+pending.PLAY,
-    '公式業務メール未取得・不適合：CARE '+mailMissing.CARE+' / SPARK '+mailMissing.SPARK+' / PLAY '+mailMissing.PLAY,
-    '本日公式窓口監査済み：'+auditedToday,
-    '未送信候補・審査待ち：CARE '+funnel('CARE').notReadyStatus+' / SPARK '+funnel('SPARK').notReadyStatus+' / PLAY '+funnel('PLAY').notReadyStatus,
-    '根拠期限切れ：CARE '+funnel('CARE').expiredEvidence+' / SPARK '+funnel('SPARK').expiredEvidence+' / PLAY '+funnel('PLAY').expiredEvidence,
-    '暫定送信適格（Gmail履歴照合前）：CARE '+funnel('CARE').validWithoutGmailHistoryCheck+' / SPARK '+funnel('SPARK').validWithoutGmailHistoryCheck+' / PLAY '+funnel('PLAY').validWithoutGmailHistoryCheck,
-    '実在申請（内部テスト・差戻し除外）：CARE '+observed('CARE').realApplications+' / SPARK '+observed('SPARK').realApplications+' / PLAY '+observed('PLAY').realApplications,
-    '承認済み申請：CARE '+approved.CARE+' / SPARK '+approved.SPARK+' / PLAY '+approved.PLAY,
-    '本日送信試行ログ：'+sent.filter(r=>r['送信処理日時'].startsWith(today)).length,
-    '累計送信済み：'+sent.filter(r=>r['状態']==='送信済').length+
-      ' / 返信確認：'+sent.filter(r=>r['状態']==='返信あり').length+
-      ' / 配信停止：'+sent.filter(r=>r['状態']==='配信停止').length,
-    '営業送信後の名称一致申請（因果関係ではない）：CARE '+
-      observed('CARE').nameMatchesAfterSend+' / SPARK '+
-      observed('SPARK').nameMatchesAfterSend+' / PLAY '+
-      observed('PLAY').nameMatchesAfterSend,
-    '本日未審査申請：'+application.filter(r=>r['受信日時']&&r['受信日時'].startsWith(today)&&r['審査状態']!=='承認').length,
-    '',
-    '掲載承認・権限・契約は人が確認。未確認の営業宛先には送信しません。',
-    '台帳：https://docs.google.com/spreadsheets/d/'+MATE_V4.bookId+'/edit'
-  ];
-  // Reserve before sending; ambiguous errors never trigger duplicate reports.
-  props.setProperty(key,today);
-  MailApp.sendEmail({to:MATE_V4.account,subject:'【MATE運営】日次営業・承認サマリー '+today,
-    body:messages.join('\n'),name:'MATE運営事務局'});
-  return {day:today,counts:count,approvals:approved};
-}
-/** One daily digest trigger, separate from hourly reconciliation/outreach. */
+/** Stale daily triggers must not send, even with legacy opt-in flags. */
+function mateV4DailyGrowthDigest(){return 'OFF';}
+
+/** Remove only this digest when the legacy installer is invoked. */
 function installMateV4DailyDigest(){
   mateV4Book_();
   for(const trigger of ScriptApp.getProjectTriggers())
     if(trigger.getHandlerFunction()==='mateV4DailyGrowthDigest')ScriptApp.deleteTrigger(trigger);
-  const props=PropertiesService.getScriptProperties();
-  if(props.getProperty('MATE_GROWTH_DIGEST')==='OFF'||
-     props.getProperty('MATE_OWNER_ROUTINE_DIGEST_OPT_IN')!=='YES')return '日次サマリー停止中。外部営業・申請通知は変更しません。';
-  ScriptApp.newTrigger('mateV4DailyGrowthDigest').timeBased()
-    .atHour(9).everyDays(1).inTimezone('Asia/Tokyo').create();
-  return 'MATE日次サマリーを午前9時台に運営者本人へ1日1通。外部営業送信スイッチは変更しません。';
+  return '日次サマリー停止中。外部営業・申請通知は変更しません。';
 }
-
 
 /**
  * Single read-only operator checkpoint. Prints all relevant safe counters to
