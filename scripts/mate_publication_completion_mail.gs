@@ -55,15 +55,16 @@ function matePubExpectedLink_(service,publicId){
   if(!/^[a-zA-Z0-9_-]{6,95}$/.test(publicId))return "";
   if(service==="CARE"||service==="SPARK")
     return "https://"+MATE_PUBLISHED_MAIL.allowedHosts[service]+"/#listing-"+publicId;
-  // PLAY does not currently have a proven per-item deep link.
-  if(service==="PLAY")return "https://play.kosodatemate.jp/";
+  if(service==="PLAY" && /^mate_play_[a-f0-9]{16}$/.test(publicId))
+    return "https://play.kosodatemate.jp/schools/"+publicId;
   return "";
 }
 function matePubVerifiedUrl_(url,service){
   var host=MATE_PUBLISHED_MAIL.allowedHosts[service];
   if(!host||typeof url!=="string")return false;
   var root="https://"+host+"/";
-  if(service==="PLAY")return url===root;
+  if(service==="PLAY")return url.indexOf(root+"schools/")===0 &&
+    /^mate_play_[a-f0-9]{16}$/.test(url.slice((root+"schools/").length));
   return /^https:\/\/[a-z.]+\/#listing-[a-zA-Z0-9_-]{6,95}$/.test(url) &&
     url.indexOf(root+"#listing-")===0;
 }
@@ -71,7 +72,7 @@ function matePubLiveEvidence_(url,company,publicId,service){
   // Fetch only an exact hardcoded first-party JSON URL. Never follow redirects.
   // Verify one live approved listing by immutable ID, name and public status.
   // The static HTML is an application shell and cannot prove a listing exists.
-  if(!matePubVerifiedUrl_(url,service))return false;
+  if(!matePubVerifiedUrl_(url,service)||url!==matePubExpectedLink_(service,publicId))return false;
   try{
     var feed=matePubPublicDatasetUrl_(service);
     if(!feed)return false;
@@ -91,7 +92,17 @@ function matePubLiveEvidence_(url,company,publicId,service){
              service==="CARE"?x.verified===true&&x.status==="掲載許可":
              service==="PLAY"?x.id===publicId:false;
     });
-    return exact.length===1;
+    if(exact.length!==1)return false;
+    if(service!=="PLAY")return true;
+    // A feed entry alone cannot prove that the individual route is published.
+    var detail=UrlFetchApp.fetch(url,{followRedirects:false,muteHttpExceptions:true,
+      validateHttpsCertificates:true,headers:{"Accept":"text/html","Cache-Control":"no-cache"}});
+    if(detail.getResponseCode()!==200)return false;
+    var html=detail.getContentText();
+    if(!html||html.length>1000000)return false;
+    var title=html.match(/<title[^>]*>([^<]+)<\/title>/i);
+    var escaped=company.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    return !!title && title[1].trim()===escaped+"｜親子体験の正式掲載｜MATE PLAY";
   }catch(e){return false}
 }
 function matePubEvaluate_(app,approvals,contracts,contacts){
@@ -113,7 +124,10 @@ function matePubEvaluate_(app,approvals,contracts,contacts){
   if(matePubGet_(approvals,15)==="送信済み" || matePubGet_(approvals,16))
     return "送信済みまたは送信証跡あり";
   if(!["","未送信"].includes(matePubGet_(approvals,15)))return "通知処理中・要確認";
-  if(!publicId||!matePubVerifiedUrl_(url,service))return "公開URL・ID不正";
+  if(matePubGet_(approvals,12)!=="掲載承認")return "掲載承認なし";
+  if(service==="PLAY" && !matePubGet_(approvals,7).includes("THIRD_PARTY_VERIFIED:"))
+    return "PLAY外部事業者の証跡確認待ち";
+  if(!publicId||!matePubVerifiedUrl_(url,service)||url!==matePubExpectedLink_(service,publicId))return "公開URL・ID不正";
   if(!matePubExactContract_(contracts.values,service,publicId,company))return "有効契約なし";
   var recipient=contacts.values.filter(function(r){return matePubGet_(r,1)===matePubGet_(approvals,2)});
   if(recipient.length!==1)return "連絡先不一致";
@@ -158,6 +172,7 @@ function matePubRun_(send){
       var evidence=approvals.sheet.getRange(rowNo,16);
       if(matePubText_(state.getDisplayValue())!=="未送信" &&
          matePubText_(state.getDisplayValue())!=="")return;
+      if(matePubText_(evidence.getDisplayValue()))return;
       state.setValue("送信処理中・要確認");
       evidence.setValue("MAIL_ATTEMPT:"+Utilities.getUuid());
       SpreadsheetApp.flush();
