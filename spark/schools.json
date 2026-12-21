@@ -1,5 +1,29 @@
 [
   {
+    "id": "mate_spark_b1dbb602786b4e2d",
+    "name": "ヒヨコノアトリエ",
+    "region": "大阪府",
+    "area": "豊中市",
+    "station": "",
+    "category": "絵画・造形",
+    "ages": [
+      "幼児",
+      "小学生"
+    ],
+    "description": "豊中・少路会館で月2回土曜に開く、親子で参加できる造形教室です。保育士資格もあり経験豊富な造形講師が、本格的な道具とノウハウで指導します。入会金・月謝はなく、都度申し込みでやりたい時だけ参加できます。対象は2歳くらい〜小学生の親子。参加費は子供1人1,000円・大人1人500円（当日現金のみ）。無料駐車場10台分ほど、1階でベビーカーのまま入れて、活動に参加しない兄弟の付き添いもOKです。キャンセルは当日でもOK、キャンセル料なし。申込はInstagramのDMから、できれば前日までに。",
+    "url": "https://muse.ai/s/hiyokonoatorie-homupezishi-zuo-xlxg6xgwxrtxcr5z/kBrM-QVq-gtsvEBSqg-riTZPFzd2sQa2mXvlPHKxTIA",
+    "tags": [],
+    "weekdays": [],
+    "approved": true,
+    "acceptsTrial": false,
+    "verifiedAt": "2026-12-20",
+    "ageMin": 2,
+    "ageMax": 12,
+    "images": [],
+    "thumbnail": null,
+    "fallbackImageKey": "fallback-spark-絵画・造形"
+  },
+  {
     "id": "mate_spark_48444d9917e44fd9",
     "name": "CodeCampKIDS 大崎教室",
     "region": "東京都",
