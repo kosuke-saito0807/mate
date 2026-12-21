@@ -21,6 +21,15 @@ CONTRACT = {
 
 
 class ExportTests(unittest.TestCase):
+    def test_sheets_hour_display_and_invalid_times(self):
+        import datetime
+        today = datetime.date(2026, 12, 21)
+        for timestamp, count in (("1:05:23", 1), ("01:05:23", 1), ("0:00", 1),
+                                 ("24:00", 0), ("1:60:00", 0), ("1:01:60", 0)):
+            with self.subTest(timestamp=timestamp):
+                signed = {**CONTRACT, "同意日時": "2026-12-20 " + timestamp}
+                self.assertEqual(len(build_public([BASE], [signed], today=today)), count)
+
     def test_requires_both_approvals(self):
         self.assertEqual(build_public([BASE], []), [])
         self.assertEqual(build_public([{**BASE, "掲載許諾": "未確認"}], [CONTRACT]), [])

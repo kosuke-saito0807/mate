@@ -59,7 +59,7 @@ class DiscoveryQuality(unittest.TestCase):
   self.assertIn("mate-gallery.css?v=20261120-photo-cover-v3",src("index.html"))
   self.assertIn("mate-gallery.css?v=20261120-tall-media-v4",src("spark/index.html"))
   care=json.loads(src("data.json"))[0]
-  spark=json.loads(src("spark/schools.json"))[0]
+  spark=next(row for row in json.loads(src("spark/schools.json")) if row["id"]=="mate_spark_48444d9917e44fd9")
   self.assertEqual(len(care["images"]),4)
   self.assertEqual(len(spark["images"]),5)
 
