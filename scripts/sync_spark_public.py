@@ -128,7 +128,7 @@ def date_eligible(row, today):
         return False
     if value(row, "契約ID").startswith("DRAFT-"):
         return False
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?", signed):
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}(?:[ T](?:[01]?\d|2[0-3]):[0-5]\d(?::[0-5]\d)?)?", signed):
         return False
     try:
         start_date = datetime.date.fromisoformat(start)
