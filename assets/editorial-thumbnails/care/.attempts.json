@@ -1,7 +1,7 @@
 {
   "editorial-cocoru-kumamoto": {
-    "at": 1797770045,
-    "reason": "Empty screenshot"
+    "at": 1797887386,
+    "reason": "Page.goto: Timeout 14500ms exceeded.\nCall log:\n  - navigating to \"https://cocoru-hoiku.com/service/\", waiting until \"commit\"\n"
   },
   "editorial-kidsline": {
     "at": 1797421701,
