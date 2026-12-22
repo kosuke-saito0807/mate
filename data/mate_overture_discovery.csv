@@ -844,10 +844,10 @@ SPARK,ユニスタイル大和 ヤマハミュージック(ヤマハ音楽教室
 SPARK,東進衛星予備校大和駅南口校,https://www.toshin.com/es/map/8218.html,横浜 12/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 SPARK,明光義塾大和教室,https://www.meikogijuku.jp/,横浜 12/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 SPARK,東進衛星予備校三ツ境校,https://www.toshin.com/es/map/4861.html,横浜 12/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
-SPARK,創英ゼミナール 三ツ境校,https://www.souei.net/school_search/mitsukyo,横浜 12/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
-SPARK,名学館相鉄三ツ境校,https://mgkmitsukyo.wordpress.com/,横浜 12/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
-SPARK,横浜市旭区 少年剣道の都岡剣友会,https://www.yokohama-tsuokaken.com/,横浜 12/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
-PLAY,アカカワイノシシ,https://www.hama-midorinokyokai.or.jp/zoo/zoorasia/animal/rainforest/post_14,横浜 12/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,創英ゼミナール 三ツ境校,https://www.souei.net/school_search/mitsukyo,横浜 12/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,2026-12-22
+SPARK,名学館相鉄三ツ境校,https://mgkmitsukyo.wordpress.com/,横浜 12/25,,https://mgkmitsukyo.wordpress.com/%e3%81%8a%e5%95%8f%e3%81%84%e5%90%88%e3%82%8f%e3%81%9b/,https://docs.overturemaps.org/guides/places/,UNVERIFIED,2026-12-22,false,2026-12-22
+SPARK,横浜市旭区 少年剣道の都岡剣友会,https://www.yokohama-tsuokaken.com/,横浜 12/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,2026-12-22
+PLAY,アカカワイノシシ,https://www.hama-midorinokyokai.or.jp/zoo/zoorasia/animal/rainforest/post_14,横浜 12/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,2026-12-22
 PLAY,ミーアキャット,https://www.hama-midorinokyokai.or.jp/zoo/zoorasia/animal/savanna/Meerkat,横浜 12/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,2026-12-21
 SPARK,英会話スクール Way,https://preschooltiny.com/,横浜 12/25,,https://preschooltiny.com/contact/,https://docs.overturemaps.org/guides/places/,UNVERIFIED,2026-12-21,false,2026-12-21
 SPARK,外国語Way,https://preschooltiny.com/,横浜 12/25,,https://preschooltiny.com/contact/,https://docs.overturemaps.org/guides/places/,UNVERIFIED,2026-12-21,false,2026-12-21
@@ -2885,3 +2885,11 @@ PLAY,サメの海,https://www.aquaworld-oarai.com/floor/zone/,水戸 14/25,,,htt
 PLAY,アクアホール,https://www.aquaworld-oarai.com/floor/zone/,水戸 14/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 SPARK,はじめてのピアノ教室,https://www.hajimete-piano-lesson.com/,水戸 14/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 PLAY,ヴィレッジヴァンガード,https://www.village-v.co.jp/,水戸 14/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,プログラミングスクール ロボ団 前橋校,https://robodan.jp/,前橋 14/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,大沼総合教室,https://onuma-sk.com/,前橋 14/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,野間スイミングスクール前橋校,https://www.noma-ss.com/,前橋 14/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+PLAY,宝石庭園 信玄の里,https://houseki-teien.com/,甲府 14/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+PLAY,彩石の蔵,https://k-tennenseki.com/,甲府 14/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,Hatsune Music School,https://hatsune-music-school.com/,甲府 14/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+PLAY,石わ しらと屋,https://www.pintaram.com/u/isawa_shiratoya,甲府 14/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,Good Sun パフォーマンススタジオ,https://goodsun.studio/,甲府 14/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
