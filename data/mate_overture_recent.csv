@@ -1,7 +1,4 @@
 service,name,website,region,email,contact_url,source_url,mail_basis,checked_at,solicitation_prohibited,contact_scanned_at
-PLAY,Hideharu Fukasaku Art Museum,https://hfg-art.com/,横浜 13/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
-SPARK,個別指導塾ティーシャル,https://tcial.jp/,横浜 13/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
-SPARK,たまプラーザ・武蔵小杉・横浜西口　江戸ピアノ教室,https://www.edopiano.com/yokohama/,横浜 13/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 SPARK,東進衛星予備校横浜駅西口校,https://www.toshin.com/es/map/1439.html,横浜 13/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 SPARK,名門会 横浜駅前校,https://www.meimonkai.co.jp/,横浜 13/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 PLAY,貴和製作所 横浜ジョイナス店,https://kiwaseisakujo.com/store/joinus,横浜 13/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
@@ -1199,3 +1196,6 @@ PLAY,Patty's,https://www.pattys.jp/,さいたま 15/25,,,https://docs.overturema
 PLAY,ガシャポン バンダイオフィシャルショップ,https://bandainamco-am.co.jp/others/gashapon-bandai-officialshop,さいたま 15/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 PLAY,Warm Heart,https://warmheart.stores.jp/,さいたま 15/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 SPARK,株式会社　奏音楽企画,https://kanade-ongaku.com/,さいたま 15/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,東進衛星予備校新発田校,https://www.toshin.com/es/map/1520.html,新潟 15/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,すぎのこピアノ教室＆リトミックスタジオ,https://suginoko-piano.jimdosite.com/,新潟 15/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+PLAY,わたなべ木工芸,https://www.watanabemokkougei.com/,金沢 15/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
