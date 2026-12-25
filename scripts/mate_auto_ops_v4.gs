@@ -28,7 +28,7 @@ const MATE_V4=Object.freeze({
   sources:'収集元設定V1',leads:'営業候補_自動収集',
   sent:'営業送信ログV4',optouts:'配信停止V1',
   inquiries:'問い合わせ管理',referrals:'送客実績V1',
-  maxCSVBytes:600000,maxNewLeadsPerRun:200,version:'2026-12-19-owner-routine-off'
+  maxCSVBytes:600000,maxNewLeadsPerRun:200,version:'2026-12-22-explicit-outreach-consent'
 });
 function mateV4Book_(){
   if(String(Session.getEffectiveUser().getEmail()||'').toLowerCase()!==MATE_V4.account)
@@ -1114,8 +1114,7 @@ function mateV4AuditOfficialContacts(){
   const deadline=Number.isFinite(arguments[0])?arguments[0]:Date.now()+90000;
   const p=PropertiesService.getScriptProperties();
   if(p.getProperty('MATE_PUBLIC_SITE_AUDIT')==='OFF')return 'OFF';
-  const autoException=p.getProperty('MATE_PUBLIC_EMAIL_EXCEPTION_REVIEWED')==='YES'&&
-    p.getProperty('MATE_AUTO_SEND_LEGAL_REVIEWED')==='YES';
+  const autoException=false; // Public business email alone is never consent.
   const b=mateV4Book_(),tab=mateV4Tab_(b,MATE_V4.leads);
   // Audit prospects most likely to produce a legitimate first contact first:
   //   1. verified and held businesses, 2. pending businesses with an existing
@@ -1400,7 +1399,7 @@ function previewMateOutreachReadinessV4(){
     if(mateV4OwnerBlocked_(x)||!['CARE','SPARK','PLAY'].includes(service)||!email||!key)return;
     if(x['状態']!=='営業可能候補'||x['営業拒否']!=='FALSE'||
        !mateV4Fresh_(x['根拠確認日時'],14)||!mateV4Https_(x['確認元URL']))return;
-    if(!['OPT_IN','SOLICITATIONS_WELCOME','PUBLIC_BUSINESS_EMAIL'].includes(x['メール用途・営業可の根拠']))return;
+    if(!['OPT_IN','SOLICITATIONS_WELCOME'].includes(x['メール用途・営業可の根拠']))return;
     if(x['メール用途・営業可の根拠']==='PUBLIC_BUSINESS_EMAIL'&&
       (!output.publicBusinessEmailExceptionReviewed||!mateV4PublicMailOperatorReview_(x)))return;
     if(stopped.has(email)||attempted.has(key)||priorRecipients.has(email)||seenEmails.has(email))return;
@@ -1658,7 +1657,7 @@ function mateV4SendOutreach(){
       const service=x['サービス'],email=mateV4Email_(x['業務用メール']),key=x['重複キー'];
       if(mateV4OwnerBlocked_(x)||!(service in perServiceReady)||!email||!key||x['営業拒否']!=='FALSE')continue;
       if(!mateV4Fresh_(x['根拠確認日時'],14)||!mateV4Https_(x['確認元URL']))continue;
-      if(!['OPT_IN','SOLICITATIONS_WELCOME','PUBLIC_BUSINESS_EMAIL'].includes(x['メール用途・営業可の根拠']))continue;
+      if(!['OPT_IN','SOLICITATIONS_WELCOME'].includes(x['メール用途・営業可の根拠']))continue;
       if(x['メール用途・営業可の根拠']==='PUBLIC_BUSINESS_EMAIL'&&
         (p.getProperty('MATE_PUBLIC_EMAIL_EXCEPTION_REVIEWED')!=='YES'||!mateV4PublicMailOperatorReview_(x)))continue;
       if(blocked.has(email)||attempted.has(key)||allRecipients.has(email)||
@@ -1681,7 +1680,7 @@ function mateV4SendOutreach(){
     if(sent+already>=cap||sent>=maxPerExecution||MailApp.getRemainingDailyQuota()<1)break;
     if(mateV4OwnerBlocked_(x)||x['状態']!=='営業可能候補'||x['営業拒否']!=='FALSE')continue;
     if(!mateV4Fresh_(x['根拠確認日時'],14)||!mateV4Https_(x['確認元URL']))continue;
-    if(!['OPT_IN','SOLICITATIONS_WELCOME','PUBLIC_BUSINESS_EMAIL'].includes(x['メール用途・営業可の根拠']))continue;
+    if(!['OPT_IN','SOLICITATIONS_WELCOME'].includes(x['メール用途・営業可の根拠']))continue;
     if(x['メール用途・営業可の根拠']==='PUBLIC_BUSINESS_EMAIL'&&
        (p.getProperty('MATE_PUBLIC_EMAIL_EXCEPTION_REVIEWED')!=='YES'||
         !mateV4PublicMailOperatorReview_(x)))continue;
@@ -1929,7 +1928,7 @@ function diagnoseMateV4Backlog(){
       !mateV4Fresh_(x['根拠確認日時'],14)?
       'expiredEvidence':
       !mateV4Https_(x['確認元URL'])||
-        !['OPT_IN','SOLICITATIONS_WELCOME','PUBLIC_BUSINESS_EMAIL'].includes(x['メール用途・営業可の根拠'])?
+        !['OPT_IN','SOLICITATIONS_WELCOME'].includes(x['メール用途・営業可の根拠'])?
       'badSourceEvidence':
       x['メール用途・営業可の根拠']==='PUBLIC_BUSINESS_EMAIL'&&
         (p.getProperty('MATE_PUBLIC_EMAIL_EXCEPTION_REVIEWED')!=='YES'||
