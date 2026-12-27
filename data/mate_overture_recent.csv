@@ -1,5 +1,4 @@
 service,name,website,region,email,contact_url,source_url,mail_basis,checked_at,solicitation_prohibited,contact_scanned_at
-PLAY,横浜美術館,https://yokohama.art.museum/,横浜 13/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 PLAY,三菱みなとみらい技術館,https://www.mhi.com/jp/expertise/museum/minatomirai/,横浜 13/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 PLAY,首都高MMパーク,https://www.shutoko.co.jp/,横浜 13/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 PLAY,ジャムおじさんのパン工場,https://www.yokohama-anpanman.jp/eat/shop/vli9nrr4iu9skavp.html,横浜 13/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
@@ -1199,3 +1198,4 @@ SPARK,米子市 出張型ダンススクール【Unity Dance Group】,https://ww
 SPARK,日建学院 米子校,https://www.ksknet.co.jp/nikken/place/detail,松江 15/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 PLAY,米子マンガミュージアム,https://gbg-yonago.jp/,松江 15/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
 PLAY,うつわギャラリー釉,https://utsuwayayu.info/index.html,松江 15/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
+SPARK,学習塾みらい,https://mirai-ah.com/,鹿児島 16/25,,,https://docs.overturemaps.org/guides/places/,UNVERIFIED,,false,
