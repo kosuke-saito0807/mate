@@ -20,7 +20,7 @@
     "reason": "HTTP 403"
   },
   "editorial-fuji-sports": {
-    "at": 1798322408,
+    "at": 1798420918,
     "reason": "Page.goto: Timeout 14500ms exceeded.\nCall log:\n  - navigating to \"https://fujisportsclub.com/\", waiting until \"commit\"\n"
   },
   "editorial-itoman-junior": {
