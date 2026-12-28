@@ -238,8 +238,8 @@ assert.equal(leads.at(-1)[13],'窓口確認待ち','unreviewed CSV must not beco
 assert.equal(leads.at(-1)[9],'OPT_IN','claimed basis retained as unverified source data');
 assert.equal(mails,0,'no outbound email is attempted');
 
-/* Official-site audit: only self-published role emails with no visible
- * solicitation refusal are eligible, and only after an explicit sender opt-in. */
+/* Official-site audit records a public role mailbox as discovery evidence only.
+ * Sender-side flags and a legacy review marker cannot substitute for recipient permission. */
 context.UrlFetchApp.fetch=url=>{
   if(!String(url).startsWith('https://licensed.example.org/'))throw Error('unexpected URL '+url);
   return {
@@ -261,25 +261,90 @@ assert.equal(run("mateV4AuditOfficialContacts()").checked,0,'unapproved source i
 settings.MATE_PUBLIC_EMAIL_EXCEPTION_REVIEWED='YES';
 settings.MATE_AUTO_SEND_LEGAL_REVIEWED='YES';
 audit=run("mateV4AuditOfficialContacts()");
-assert.equal(audit.checked,1,'recheck held evidence when user explicitly approves exception');
-assert.equal(audit.eligible,1,'self-published role-address evidence can be auto-qualified under owner-reviewed public-email exception');
-assert.equal(leads.at(-1)[13],'営業可能候補');
+assert.equal(audit.checked,0,'legacy exception flags cannot re-promote a recently audited lead');
+assert.equal(audit.eligible,0,'publicly posted role email is not recipient permission');
+assert.equal(leads.at(-1)[13],'公式公開メール確認済・送信待機');
+assert.equal(leads.at(-1)[9],'PUBLIC_BUSINESS_EMAIL');
 assert.equal(run("mateV4PublicMailOperatorReview_({_row:10,備考:'source only'})"),false);
-const autoApproved={
-  '公式URL':leads.at(-1)[4],
-  '業務用メール':leads.at(-1)[6],
-  '確認元URL':leads.at(-1)[8],
-  'メール用途・営業可の根拠':leads.at(-1)[9],
-  '根拠確認日時':leads.at(-1)[10],
-  '最終確認結果':leads.at(-1)[14],
-  '備考':leads.at(-1)[15]
-};
-assert.equal(run('mateV4PublicMailOperatorReview_('+JSON.stringify(autoApproved)+')'),true);
 audit=run("mateV4AuditOfficialContacts()");
-assert.equal(audit.eligible,0,'verified candidate does not need re-audit every hour');
-assert.equal(leads.at(-1)[13],'営業可能候補');
+assert.equal(audit.eligible,0,'repeat audits must leave the public-only lead on hold');
+assert.equal(leads.at(-1)[13],'公式公開メール確認済・送信待機');
 assert.equal(leads.at(-1)[8],'https://licensed.example.org/contact');
 assert.equal(mails,0,'audit does not send to candidate');
+
+// Simulate a legacy row already marked ready, with both flags and a current
+// operator review marker. Preview, diagnostic, bulk preflight and sender must
+// reject it independently of the audit state. Use a new JST day so the send
+// loop is not accidentally skipped by the earlier fixture's daily count.
+const publicLead=leads.at(-1);
+const heldState=publicLead[13],heldMemo=publicLead[15];
+publicLead[13]='営業可能候補';
+publicLead[15]='PUBLIC_EMAIL_REVIEW_OK:2026-11-12';
+assert.equal(run("mateV4PublicMailOperatorReview_({備考:'PUBLIC_EMAIL_REVIEW_OK:2026-11-12'})"),true,
+  'legacy review marker should be recognized as review evidence, not consent');
+const readyCounts=()=>JSON.parse(run('previewMateOutreachReadinessV4()')).eligibleByScriptChecks;
+assert.deepEqual(readyCounts(),{CARE:0,SPARK:0,PLAY:0},'a ready public-only row is not eligible');
+assert.equal(run('diagnoseMateV4Backlog()').counts.SPARK.validWithoutGmailHistoryCheck,0,'diagnostic must not count public-only as ready');
+const oldFormatDate=context.Utilities.formatDate;
+context.Utilities.formatDate=()=> '2026-11-12 12:00:00';
+settings.MATE_AUTO_SEND='ON';
+settings.MATE_OUTREACH_PHASE='PILOT';
+settings.MATE_DAILY_CAP='1';
+const logCountBefore=log.length;
+assert.equal(run('mateV4SendOutreach()'),0,'ready public-only row must not reach the sender');
+assert.equal(mails,0,'public-only candidate does not attempt a mock send');
+assert.equal(log.length,logCountBefore,'no send reservation is created for blocked evidence');
+
+// Four valid explicit-permission rows per service plus a public-only fifth
+// must not satisfy the balanced preflight of five per service.
+const explicitRows=[];
+for(const service of ['CARE','SPARK','PLAY']){
+  for(let i=0;i<5;i++){
+    const row=publicLead.slice(),host=service.toLowerCase()+'-'+i+'.fixture.example.org';
+    row[0]='PERMISSION-'+service+'-'+i;
+    row[2]=service;
+    row[3]='Fixture '+service+' '+i;
+    row[4]='https://'+host+'/';
+    row[6]='partners@'+host;
+    row[7]=row[8]='https://'+host+'/contact';
+    row[9]=i===4?'PUBLIC_BUSINESS_EMAIL':i%2===0?'OPT_IN':'SOLICITATIONS_WELCOME';
+    row[10]='2026-11-12';
+    row[11]='permission-'+service+'-'+i;
+    row[12]='FALSE';
+    row[13]='営業可能候補';
+    row[14]='fixture-only evidence';
+    row[15]='PUBLIC_EMAIL_REVIEW_OK:2026-11-12';
+    leads.push(row);
+    explicitRows.push(row);
+  }
+}
+assert.deepEqual(readyCounts(),{CARE:4,SPARK:4,PLAY:4},
+  'both explicit permission types remain eligible; public-only rows are excluded');
+settings.MATE_OUTREACH_PHASE='BALANCED_15';
+settings.MATE_DAILY_CAP='15';
+assert.equal(run('mateV4SendOutreach()'),'BALANCED_15_NOT_READY_NO_SEND',
+  'public-only fifth candidates cannot complete the balanced preflight');
+assert.equal(log.length,logCountBefore);
+assert.equal(mails,0,'preflight must not attempt a mock send');
+
+// Refusal, opt-out and previous attempts override even explicit permission.
+const refused=explicitRows[0],optedOut=explicitRows[5],attempted=explicitRows[10];
+refused[12]='TRUE';
+stops.push([optedOut[6],'2026-11-12','fixture opt-out','mock']);
+log.push([attempted[11],'2026-11-11 12:00:00',attempted[2],attempted[6],
+  'fixture prior attempt','送信済',attempted[8],attempted[9],'fixture']);
+assert.deepEqual(readyCounts(),{CARE:3,SPARK:3,PLAY:3},
+  'explicit permission never overrides refusal, opt-out or a prior attempt');
+assert.equal(run('mateV4SendOutreach()'),'BALANCED_15_NOT_READY_NO_SEND');
+assert.equal(mails,0);
+leads.splice(leads.length-explicitRows.length,explicitRows.length);
+stops.pop();
+log.pop();
+publicLead[13]=heldState;
+publicLead[15]=heldMemo;
+context.Utilities.formatDate=oldFormatDate;
+settings.MATE_OUTREACH_PHASE='PILOT';
+settings.MATE_DAILY_CAP='1';
 const publishDone=leads.at(-1).slice();
 publishDone[0]='AUTO-BLOCKED-COMPANY';
 publishDone[11]='unique-blocked-1';
@@ -308,7 +373,7 @@ assert.equal(run("mateV4ContactLink_(__testHtml,'https://company.example.org/')"
 context.__testHtml='<html><a href="https://external.example.org/contact/">Contact</a></html>';
 assert.equal(run("mateV4ContactLink_(__testHtml,'https://company.example.org/')"),
   '','external host excluded from first-party email search');
-console.log('PASS: auto-send off by default, legal/identity gates, personal email exclusion, consent-only referral, idempotency, blank-row safety and source-review gates, public-business opt-in audit; NO email sent.');
+console.log('PASS: auto-send off by default, legal/identity gates, personal email exclusion, consent-only referral, idempotency, blank-row safety and source-review gates, explicit-recipient-permission audit and preflight; NO email sent.');
 
 /* Service classification is only for ranking, never a mail permission. */
 assert.equal(run("mateV4FitScore_({'サービス':'SPARK','事業者名':'こどもピアノ教室'})"),3);
