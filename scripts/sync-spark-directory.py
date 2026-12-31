@@ -134,5 +134,34 @@ def build() -> int:
     return len(entries)
 
 
+def approved_links(rows: list[dict]) -> str:
+    """Link only the public catalogue. Keep the separate editorial list unchanged."""
+    links = []
+    seen = set()
+    for row in rows:
+        if row.get("approved") is not True or row.get("editorial") or row.get("demo"):
+            continue
+        key = row.get("id", "")
+        if not re.fullmatch(r"mate_spark_[a-z0-9]{16}", key) or not row.get("name"):
+            raise ValueError("Invalid public school link")
+        if key in seen:
+            raise ValueError("Duplicate public school link")
+        seen.add(key)
+        label = " ・ ".join(esc(row.get(k)) for k in ("region", "category") if row.get(k))
+        links.append(f'<article class="card"><div style="padding:1rem"><h3><a href="https://spark.kosodatemate.jp/school-detail.html?id={key}">{esc(row["name"])}</a></h3><p>{label}</p></div></article>')
+    return "".join(links)
+
+
+def render_home(page: str, rows: list[dict]) -> str:
+    anchor = '<div class="cards" id="cards" aria-live="polite">'
+    if anchor + "</div>" in page:
+        page = page.replace(anchor + "</div>", anchor + "<!-- published:begin --><!-- published:end --></div>", 1)
+    return replace_marked(page, "published", approved_links(rows))
+
+
 if __name__ == "__main__":
     build()
+    # Generate the initial HTML during packaging only. JS replaces it after fetch.
+    home = ROOT / "spark/index.html"
+    public = json.loads((ROOT / "spark/schools.json").read_text(encoding="utf-8"))
+    home.write_text(render_home(home.read_text(encoding="utf-8"), public), encoding="utf-8")
