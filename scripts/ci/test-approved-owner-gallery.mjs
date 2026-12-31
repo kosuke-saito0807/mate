@@ -11,7 +11,11 @@ const fixture=[
 ];
 for (const entry of fixture){
   test(entry.service+' approved owner photos link internally and carousel arrows wrap',()=>{
-    const data=JSON.parse(readFileSync(entry.data,'utf8'))[0];
+    const expectedId=new URL(entry.link,'https://example.org/').searchParams.get('id');
+    assert.ok(expectedId,'fixture must name a specific approved listing');
+    const matches=JSON.parse(readFileSync(entry.data,'utf8')).filter(row=>row.id===expectedId);
+    assert.equal(matches.length,1,'expected exactly one approved gallery fixture for '+expectedId);
+    const [data]=matches;
     assert.equal(data.images.length,entry.count,'approved user photos must match signed media ledger');
     const handlers=new Map();
     const mockDocument={addEventListener:(type,cb)=>handlers.set(type,cb)};
