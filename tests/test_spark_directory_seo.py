@@ -56,6 +56,24 @@ class SchoolDirectorySeoTests(unittest.TestCase):
         self.assertIn("子どもの習い事で、",homepage)
         self.assertIn('school-directory.html', (ROOT/"spark/llms.txt").read_text(encoding="utf-8"))
 
+    def test_public_links_are_safe_and_removed_on_withdrawal(self):
+        spec=importlib.util.spec_from_file_location("spark_directory",ROOT/"scripts/sync-spark-directory.py")
+        module=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        page='<div class="cards" id="cards" aria-live="polite"></div>'
+        school=dict(id="mate_spark_0123456789abcdef",name="A & B <教室>",approved=True,area="private",email="private")
+        output=module.render_home(page,[school])
+        self.assertIn('https://spark.kosodatemate.jp/school-detail.html?id='+school["id"],output)
+        self.assertIn('A &amp; B &lt;教室&gt;',output)
+        self.assertNotIn('private',output)
+        self.assertEqual(module.render_home(output,[school]),output)
+        for rows in ([],[dict(school,approved=False)],[dict(school,demo=True)],[dict(school,editorial=True)]):
+            self.assertNotIn('school-detail.html',module.render_home(output,rows))
+        with self.assertRaises(ValueError):
+            module.approved_links([school,school])
+        with self.assertRaises(ValueError):
+            module.approved_links([dict(school,id='invalid')])
+
     def test_generator_is_idempotent_and_fails_on_duplicate_source(self):
         module_path=ROOT/"scripts/sync-spark-directory.py"
         spec=importlib.util.spec_from_file_location("spark_directory",module_path)
