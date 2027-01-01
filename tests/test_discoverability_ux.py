@@ -157,6 +157,11 @@ class DiscoveryQuality(unittest.TestCase):
    for url in urls:
     self.assertTrue(url.startswith(prefix),url)
     rel=url.removeprefix(prefix)
+    if "?" in rel:
+     self.assertEqual(sitemap,"spark/sitemap.xml")
+     self.assertRegex(rel,r"^school-detail\.html\?id=mate_spark_[a-z0-9]{16}$")
+     self.assertIn(rel.split("=",1)[1],{r["id"] for r in json.loads(src("spark/schools.json")) if r.get("approved") is True and not r.get("demo") and not r.get("editorial")})
+     rel=rel.split("?",1)[0]
     self.assertTrue((ROOT/("spark/" if sitemap.startswith("spark") else "")/(rel or "index.html")).is_file(),url)
   self.assertIn("guides.html",src("sitemap.xml"))
  def test_test_pages_and_fake_listings_not_search_targets(self):
