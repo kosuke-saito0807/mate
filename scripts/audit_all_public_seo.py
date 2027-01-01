@@ -25,6 +25,12 @@ def inspect() -> list[str]:
     seen_urls: set[str] = set()
     seen_titles: dict[str, str] = {}
     counts: dict[str, int] = {}
+    schools = {
+        "https://spark.kosodatemate.jp/school-detail.html?id=" + row["id"]: row["name"]
+        for row in json.loads((ROOT / "spark/schools.json").read_text(encoding="utf-8"))
+        if row.get("approved") is True and not row.get("editorial") and not row.get("demo")
+        and row.get("name") and re.fullmatch(r"mate_spark_[a-z0-9]{16}", row.get("id", ""))
+    }
     for hostname, (sitemap_file, directory) in SITES.items():
         entries = ET.parse(ROOT / sitemap_file).findall(".//s:loc", NS)
         if not entries:
@@ -33,7 +39,7 @@ def inspect() -> list[str]:
         for entry in entries:
             url = (entry.text or "").strip()
             parts = urlparse(url)
-            if parts.scheme != "https" or parts.hostname != hostname or parts.query or parts.fragment:
+            if parts.scheme != "https" or parts.hostname != hostname or (parts.query and url not in schools) or parts.fragment:
                 errors.append(f"{sitemap_file}: unexpected URL {url}")
                 continue
             if url in seen_urls:
@@ -53,15 +59,21 @@ def inspect() -> list[str]:
             canonical = re.search(r'<link\s+rel="canonical"\s+href="([^"]+)"', html, re.I)
             robots = re.search(r'<meta\s+name="robots"\s+content="([^"]+)"', html, re.I)
             h1 = re.search(r"<h1(?:\s|>)", html, re.I)
+            # School metadata is bound by the client to the approved record.
+            if url in schools:
+                if "document.title=p.name+'｜事業者の詳細｜MATE SPARK'" not in html:
+                    errors.append(f"{url}: missing dynamic title binding")
+                if "can.href='https://spark.kosodatemate.jp/school-detail.html?id='+encodeURIComponent(p.id)" not in html:
+                    errors.append(f"{url}: missing dynamic canonical binding")
             if not title or len(title.group(1).strip()) < 10:
                 errors.append(f"{url}: missing or thin title")
-            elif title.group(1).strip() in seen_titles:
-                errors.append(f"{url}: duplicate title with {seen_titles[title.group(1).strip()]}")
+            elif (schools.get(url) or title.group(1).strip()) in seen_titles:
+                errors.append(f"{url}: duplicate title with {seen_titles[schools.get(url) or title.group(1).strip()]}")
             else:
-                seen_titles[title.group(1).strip()] = url
+                seen_titles[schools.get(url) or title.group(1).strip()] = url
             if not desc or len(desc.group(1).strip()) < 35:
                 errors.append(f"{url}: missing or thin meta description")
-            if not canonical or canonical.group(1) != url:
+            if url not in schools and (not canonical or canonical.group(1) != url):
                 errors.append(f"{url}: canonical must match sitemap URL")
             if not robots or "noindex" in robots.group(1).lower() or "index" not in robots.group(1).lower():
                 errors.append(f"{url}: page not explicitly indexable")

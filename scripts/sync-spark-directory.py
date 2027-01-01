@@ -134,9 +134,8 @@ def build() -> int:
     return len(entries)
 
 
-def approved_links(rows: list[dict]) -> str:
+def public_schools(rows: list[dict]):
     """Link only the public catalogue. Keep the separate editorial list unchanged."""
-    links = []
     seen = set()
     for row in rows:
         if row.get("approved") is not True or row.get("editorial") or row.get("demo"):
@@ -147,8 +146,24 @@ def approved_links(rows: list[dict]) -> str:
         if key in seen:
             raise ValueError("Duplicate public school link")
         seen.add(key)
+        yield row, "https://spark.kosodatemate.jp/school-detail.html?id=" + key
+
+
+def render_sitemap(xml: str, rows: list[dict]) -> str:
+    marker = "public-schools"
+    if "<!-- public-schools:" not in xml:
+        if xml.count("</urlset>") != 1:
+            raise ValueError("Missing sitemap root")
+        xml = xml.replace("</urlset>", "<!-- public-schools:begin --><!-- public-schools:end -->\n</urlset>")
+    entries = "".join(f"<url><loc>{esc(url)}</loc></url>\n" for _, url in public_schools(rows))
+    return replace_marked(xml, marker, "\n" + entries)
+
+
+def approved_links(rows: list[dict]) -> str:
+    links = []
+    for row, url in public_schools(rows):
         label = " ・ ".join(esc(row.get(k)) for k in ("region", "category") if row.get(k))
-        links.append(f'<article class="card"><div style="padding:1rem"><h3><a href="https://spark.kosodatemate.jp/school-detail.html?id={key}">{esc(row["name"])}</a></h3><p>{label}</p></div></article>')
+        links.append(f'<article class="card"><div style="padding:1rem"><h3><a href="{esc(url)}">{esc(row["name"])}</a></h3><p>{label}</p></div></article>')
     return "".join(links)
 
 
@@ -165,3 +180,5 @@ if __name__ == "__main__":
     home = ROOT / "spark/index.html"
     public = json.loads((ROOT / "spark/schools.json").read_text(encoding="utf-8"))
     home.write_text(render_home(home.read_text(encoding="utf-8"), public), encoding="utf-8")
+    sitemap = ROOT / "spark/sitemap.xml"
+    sitemap.write_text(render_sitemap(sitemap.read_text(encoding="utf-8"), public), encoding="utf-8")

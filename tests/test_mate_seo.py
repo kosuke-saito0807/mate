@@ -228,6 +228,13 @@ class SeoLaunchTests(unittest.TestCase):
                 for url in urls:
                     self.assertTrue(url.startswith(base), url)
                     relpath = url.removeprefix(base) or "index.html"
+                    if "?" in relpath:
+                        self.assertEqual(directory, ROOT / "spark")
+                        self.assertRegex(relpath, r"^school-detail\.html\?id=mate_spark_[a-z0-9]{16}$")
+                        rows = json.loads((directory / "schools.json").read_text(encoding="utf-8"))
+                        ids = {r["id"] for r in rows if r.get("approved") is True and not r.get("editorial") and not r.get("demo")}
+                        self.assertIn(urlsplit(url).query.removeprefix("id="), ids)
+                        relpath = urlsplit(url).path.lstrip("/")
                     self.assertTrue((directory / relpath).is_file(), url)
                     self.assertNotIn("demo", url)
                     self.assertNotIn("test-", url)
