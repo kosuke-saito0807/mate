@@ -62,6 +62,16 @@ class SchoolDirectorySeoTests(unittest.TestCase):
         spec.loader.exec_module(module)
         page='<div class="cards" id="cards" aria-live="polite"></div>'
         school=dict(id="mate_spark_0123456789abcdef",name="A & B <教室>",approved=True,area="private",email="private")
+        xml=(ROOT/"spark/sitemap.xml").read_text(encoding="utf-8")
+        mapped=module.render_sitemap(xml,[school])
+        urls=[loc.text for loc in ET.fromstring(mapped).iterfind(".//{*}loc")]
+        self.assertEqual(urls.count("https://spark.kosodatemate.jp/school-detail.html?id="+school["id"]),1)
+        self.assertEqual(len(urls),len(set(urls)))
+        self.assertIn("https://spark.kosodatemate.jp/school-directory.html",urls)
+        self.assertNotIn("private",mapped)
+        self.assertEqual(mapped,module.render_sitemap(mapped,[school]))
+        for rows in ([],[dict(school,approved=False)],[dict(school,demo=True)],[dict(school,editorial=True)]):
+            self.assertNotIn("school-detail.html",module.render_sitemap(mapped,rows))
         output=module.render_home(page,[school])
         self.assertIn('https://spark.kosodatemate.jp/school-detail.html?id='+school["id"],output)
         self.assertIn('A &amp; B &lt;教室&gt;',output)
